@@ -2043,11 +2043,15 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
     <.popover_panel id="calendar-people-panel">
       <div class="card-body p-3 gap-2">
           <div class="flex items-center gap-2">
+            <%!-- Enter must not submit: the search runs on change. An empty
+                 JS command makes LiveView take the submit and do nothing
+                 (an inline `onsubmit` is blocked by a nonce
+                 Content-Security-Policy). --%>
             <form
               id="calendar-people-search"
               phx-change="search_people"
+              phx-submit={%JS{}}
               class="grow"
-              onsubmit="return false;"
             >
               <label class="input input-sm w-full">
                 <.icon name="hero-magnifying-glass" class="w-4 h-4 opacity-50" />

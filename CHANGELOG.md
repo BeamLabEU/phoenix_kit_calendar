@@ -1,3 +1,9 @@
+## Unreleased
+
+### Changed
+
+- **The module works under a nonce Content-Security-Policy** (`script-src 'self' 'nonce-…'`, no `'unsafe-inline'`). The `<style>` of the "Upcoming events" and "Today's agenda" dashboard widgets carries the host's nonce when core has one (`PhoenixKitWeb.CSP`, feature-detected through `PhoenixKitCalendar.Web.CSP`: on an older core nothing changes). The people search form no longer carries an inline `onsubmit="return false;"`: an empty `phx-submit` JS command makes LiveView take the submit and do nothing, so Enter in the field still searches on change only. No migration.
+
 ## 0.4.0 - 2026-10-27
 
 ### Changed

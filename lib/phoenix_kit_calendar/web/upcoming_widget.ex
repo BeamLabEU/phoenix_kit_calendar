@@ -16,6 +16,7 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKitCalendar.Schemas.Event
+  alias PhoenixKitCalendar.Web.CSP
   alias PhoenixKitCalendar.Web.WidgetSupport
   alias PhoenixKitWeb.Components.Core.EmptyState
 
@@ -88,7 +89,7 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
           </div>
         <% else %>
           <%!-- N-SLOT self-fit: the `limit` budget of slots; cq row type. --%>
-          <style>
+          <style nonce={CSP.nonce(:style)}>
             @container (max-height: 26px) {
               .pk-slot-meta {
                 display: none !important;

@@ -14,6 +14,7 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKitCalendar.Schemas.Event
+  alias PhoenixKitCalendar.Web.CSP
   alias PhoenixKitCalendar.Web.WidgetSupport
   alias PhoenixKitWeb.Components.Core.EmptyState
 
@@ -63,7 +64,7 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
           <%!-- N-SLOT self-fit (dashboards contract): the body divides into
           slots (min 4, so one event doesn't poster up) and each row's type
           scales to its slot via cq units — the agenda always fits its box. --%>
-          <style>
+          <style nonce={CSP.nonce(:style)}>
             @container (max-height: 26px) {
               .pk-slot-meta {
                 display: none !important;

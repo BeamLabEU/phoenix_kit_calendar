@@ -345,6 +345,16 @@ defmodule PhoenixKitCalendar.Web.CalendarLiveTest do
       assert html =~ "No people match"
     end
 
+    test "the search form never submits, with no inline handler", %{conn: conn, me: me} do
+      conn = login(conn, me, ["calendar", "calendar.view_others"])
+      {:ok, view, html} = live(conn, @path)
+
+      # An empty JS command: LiveView takes the submit (Enter in the field) and does
+      # nothing. An `onsubmit` attribute is blocked by a nonce Content-Security-Policy.
+      assert has_element?(view, ~s(form#calendar-people-search[phx-submit="[]"]))
+      refute html =~ "onsubmit"
+    end
+
     test "a person created after connecting appears once the panel reloads (not a mount-time copy)",
          %{conn: conn, me: me, other: other} do
       conn = login(conn, me, ["calendar", "calendar.view_others"])
