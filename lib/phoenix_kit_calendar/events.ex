@@ -401,6 +401,46 @@ defmodule PhoenixKitCalendar.Events do
 
   defp repo, do: RepoHelper.repo()
 
+  # The install's schema prefix — compile-env `config :phoenix_kit, :prefix`,
+  # the same value `PhoenixKit.SchemaPrefix` bakes into the schemas. Raw SQL
+  # cannot inherit a schema's prefix, so it is interpolated here at compile
+  # time; `fragment/1` only accepts compile-time strings, which also keeps
+  # the interpolated identifier out of reach of runtime input.
+  @sql_prefix Application.compile_env(:phoenix_kit, :prefix) || "public"
+
+  @participants_user_sql """
+  EXISTS (SELECT 1 FROM #{@sql_prefix}.phoenix_kit_calendar_event_participants p
+          WHERE p.event_uuid = ? AND p.kind = 'user' AND p.target_uuid = ANY(?))
+  """
+
+  @participants_staff_sql """
+  EXISTS (SELECT 1 FROM #{@sql_prefix}.phoenix_kit_calendar_event_participants p
+          WHERE p.event_uuid = ? AND p.kind = 'staff_person' AND EXISTS (
+            SELECT 1 FROM #{@sql_prefix}.phoenix_kit_staff_people sp
+            WHERE sp.uuid = p.target_uuid AND sp.status <> 'trashed'
+              AND sp.user_uuid = ANY(?)))
+  """
+
+  @participants_crm_contact_sql """
+  EXISTS (SELECT 1 FROM #{@sql_prefix}.phoenix_kit_calendar_event_participants p
+          WHERE p.event_uuid = ? AND p.kind = 'crm_contact' AND EXISTS (
+            SELECT 1 FROM #{@sql_prefix}.phoenix_kit_crm_contacts c
+            WHERE c.uuid = p.target_uuid AND c.status <> 'trashed'
+              AND c.user_uuid = ANY(?)))
+  """
+
+  @participants_crm_company_sql """
+  EXISTS (SELECT 1 FROM #{@sql_prefix}.phoenix_kit_calendar_event_participants p
+          WHERE p.event_uuid = ? AND p.kind = 'crm_company' AND EXISTS (
+            SELECT 1 FROM #{@sql_prefix}.phoenix_kit_crm_company_memberships m
+            JOIN #{@sql_prefix}.phoenix_kit_crm_contacts c2 ON c2.uuid = m.contact_uuid
+            JOIN #{@sql_prefix}.phoenix_kit_crm_companies co ON co.uuid = m.company_uuid
+            WHERE m.company_uuid = p.target_uuid AND co.status <> 'trashed'
+              AND c2.status <> 'trashed' AND c2.user_uuid = ANY(?)))
+  """
+
+  defp sql_prefix, do: @sql_prefix
+
   # LIVE participant visibility: true when any participant row of the event
   # resolves to one of `user_uuids` RIGHT NOW. Resolution joins the PHYSICAL
   # staff/CRM tables (owned by those modules; a kind whose tables are missing is
@@ -412,14 +452,7 @@ defmodule PhoenixKitCalendar.Events do
     [
       dynamic(
         [e],
-        fragment(
-          """
-          EXISTS (SELECT 1 FROM phoenix_kit_calendar_event_participants p
-                  WHERE p.event_uuid = ? AND p.kind = 'user' AND p.target_uuid = ANY(?))
-          """,
-          e.uuid,
-          type(^ids, {:array, UUIDv7})
-        )
+        fragment(@participants_user_sql, e.uuid, type(^ids, {:array, UUIDv7}))
       )
       | participant_kind_dynamics(ids)
     ]
@@ -430,15 +463,24 @@ defmodule PhoenixKitCalendar.Events do
   # the module's own chain has run. A query naming a missing table fails as a
   # whole, so each kind is included only when its tables are there.
   defp participant_kind_dynamics(ids) do
+    p = sql_prefix()
+
+    # `$n`, not `?`: Postgrex does not treat a `?` directly followed by `)`
+    # as a placeholder, so `to_regclass(?)` would reach the server verbatim.
     %{rows: [[staff?, contacts?, memberships?, companies?]]} =
       repo().query!(
         """
-        SELECT to_regclass('phoenix_kit_staff_people') IS NOT NULL,
-               to_regclass('phoenix_kit_crm_contacts') IS NOT NULL,
-               to_regclass('phoenix_kit_crm_company_memberships') IS NOT NULL,
-               to_regclass('phoenix_kit_crm_companies') IS NOT NULL
+        SELECT to_regclass($1) IS NOT NULL,
+               to_regclass($2) IS NOT NULL,
+               to_regclass($3) IS NOT NULL,
+               to_regclass($4) IS NOT NULL
         """,
-        []
+        [
+          p <> ".phoenix_kit_staff_people",
+          p <> ".phoenix_kit_crm_contacts",
+          p <> ".phoenix_kit_crm_company_memberships",
+          p <> ".phoenix_kit_crm_companies"
+        ]
       )
 
     [
@@ -452,53 +494,21 @@ defmodule PhoenixKitCalendar.Events do
   defp staff_dynamic(ids) do
     dynamic(
       [e],
-      fragment(
-        """
-        EXISTS (SELECT 1 FROM phoenix_kit_calendar_event_participants p
-                WHERE p.event_uuid = ? AND p.kind = 'staff_person' AND EXISTS (
-                  SELECT 1 FROM phoenix_kit_staff_people sp
-                  WHERE sp.uuid = p.target_uuid AND sp.status <> 'trashed'
-                    AND sp.user_uuid = ANY(?)))
-        """,
-        e.uuid,
-        type(^ids, {:array, UUIDv7})
-      )
+      fragment(@participants_staff_sql, e.uuid, type(^ids, {:array, UUIDv7}))
     )
   end
 
   defp crm_contact_dynamic(ids) do
     dynamic(
       [e],
-      fragment(
-        """
-        EXISTS (SELECT 1 FROM phoenix_kit_calendar_event_participants p
-                WHERE p.event_uuid = ? AND p.kind = 'crm_contact' AND EXISTS (
-                  SELECT 1 FROM phoenix_kit_crm_contacts c
-                  WHERE c.uuid = p.target_uuid AND c.status <> 'trashed'
-                    AND c.user_uuid = ANY(?)))
-        """,
-        e.uuid,
-        type(^ids, {:array, UUIDv7})
-      )
+      fragment(@participants_crm_contact_sql, e.uuid, type(^ids, {:array, UUIDv7}))
     )
   end
 
   defp crm_company_dynamic(ids) do
     dynamic(
       [e],
-      fragment(
-        """
-        EXISTS (SELECT 1 FROM phoenix_kit_calendar_event_participants p
-                WHERE p.event_uuid = ? AND p.kind = 'crm_company' AND EXISTS (
-                  SELECT 1 FROM phoenix_kit_crm_company_memberships m
-                  JOIN phoenix_kit_crm_contacts c2 ON c2.uuid = m.contact_uuid
-                  JOIN phoenix_kit_crm_companies co ON co.uuid = m.company_uuid
-                  WHERE m.company_uuid = p.target_uuid AND co.status <> 'trashed'
-                    AND c2.status <> 'trashed' AND c2.user_uuid = ANY(?)))
-        """,
-        e.uuid,
-        type(^ids, {:array, UUIDv7})
-      )
+      fragment(@participants_crm_company_sql, e.uuid, type(^ids, {:array, UUIDv7}))
     )
   end
 
@@ -522,7 +532,7 @@ defmodule PhoenixKitCalendar.Events do
           where: l.uuid in type(^uuids, {:array, UUIDv7}) and l.status != "trashed",
           select: {type(l.uuid, UUIDv7), l.name}
         )
-        |> repo().all()
+        |> repo().all(prefix: sql_prefix())
         |> Map.new()
 
       Enum.map(events, &put_live_location(&1, names))
@@ -559,7 +569,7 @@ defmodule PhoenixKitCalendar.Events do
             where: l.uuid == type(^location_uuid, UUIDv7) and l.status != "trashed",
             select: l.name
           )
-          |> repo().one()
+          |> repo().one(prefix: sql_prefix())
 
         if is_binary(name) do
           Ecto.Changeset.put_change(changeset, :location, name)

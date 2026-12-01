@@ -843,15 +843,6 @@ defmodule PhoenixKitCalendar.Web.CalendarLiveTest do
     end
   end
 
-  defmodule FakeLocations do
-    def module_key, do: "locations"
-    def module_name, do: "Fake Locations"
-    def enabled?, do: true
-
-    def permission_metadata,
-      do: %{key: "locations", label: "Locations", icon: "hero-map-pin", description: ""}
-  end
-
   describe "restore_event_draft (reconnect recovery)" do
     test "rebuilds a NEW event modal from a client draft", %{conn: conn, me: me} do
       conn = login(conn, me, ["calendar"])
@@ -988,8 +979,9 @@ defmodule PhoenixKitCalendar.Web.CalendarLiveTest do
 
     test "location picker renders + searches stored locations when the module is on",
          %{conn: conn, me: me} do
-      PhoenixKit.ModuleRegistry.register(FakeLocations)
-      on_exit(fn -> PhoenixKit.ModuleRegistry.unregister(FakeLocations) end)
+      # the real locations module (a test-only dep) provides the enable flag;
+      # no fake is registered over the auto-discovered module
+      {:ok, _} = PhoenixKitLocations.enable_system()
       seed_location("Meeting Room 4")
       seed_location("Rooftop")
 

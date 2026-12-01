@@ -2,6 +2,8 @@
 
 ### Changed
 
+- **Core floor raised to `>= 3.5.0 and < 4.0.0`** (the ecosystem-wide minimum core). The feature detection that carried older cores is gone — `TimeZone.identifier?/1` / `effectively_same?/2`, `Auth.merge_user_custom_fields/3`, the Postgres test preflight and the module-chain check are called directly. Hosts on core 2.65–3.4 stay on 0.4.0. No migration.
+- **Raw SQL and schemaless source queries are qualified with the install's schema prefix** (`--prefix` support): the participant-visibility fragments, the sibling-table existence probe and every `from(x in "phoenix_kit_…")` source now target the schema the install uses instead of relying on `search_path`. No change on `public` installs. No migration.
 - **The module works under a nonce Content-Security-Policy** (`script-src 'self' 'nonce-…'`, no `'unsafe-inline'`). The `<style>` of the "Upcoming events" and "Today's agenda" dashboard widgets carries the host's nonce when core has one (`PhoenixKitWeb.CSP`, feature-detected through `PhoenixKitCalendar.Web.CSP`: on an older core nothing changes). The people search form no longer carries an inline `onsubmit="return false;"`: an empty `phx-submit` JS command makes LiveView take the submit and do nothing, so Enter in the field still searches on change only. No migration.
 
 ## 0.4.0 - 2026-10-27

@@ -37,6 +37,15 @@ defmodule PhoenixKitCalendar.Sources do
 
   @per_source_cap 8
 
+  # The install's schema prefix (compile-env `config :phoenix_kit, :prefix`,
+  # the value `PhoenixKit.SchemaPrefix` bakes into the schemas — see Events):
+  # every schemaless source below reads a PHYSICAL table, so each query
+  # carries the prefix explicitly — on a `--prefix` install the bare name
+  # would resolve through `search_path`.
+  @sql_prefix Application.compile_env(:phoenix_kit, :prefix) || "public"
+
+  defp sql_prefix, do: @sql_prefix
+
   @doc """
   Which participant sources this scope may search. Order = display order.
   """
@@ -163,7 +172,7 @@ defmodule PhoenixKitCalendar.Sources do
         last_name: u.last_name
       }
     )
-    |> repo().all()
+    |> repo().all(prefix: sql_prefix())
     |> Enum.map(fn u ->
       %{kind: "user", target_uuid: u.uuid, display_name: user_label(u), user_uuid: u.uuid}
     end)
@@ -181,7 +190,7 @@ defmodule PhoenixKitCalendar.Sources do
       limit: ^limit,
       select: %{uuid: type(sp.uuid, UUIDv7), name: sp.name, user_uuid: type(sp.user_uuid, UUIDv7)}
     )
-    |> repo().all()
+    |> repo().all(prefix: sql_prefix())
     |> Enum.map(fn sp ->
       %{
         kind: "staff_person",
@@ -205,7 +214,7 @@ defmodule PhoenixKitCalendar.Sources do
       limit: ^limit,
       select: %{uuid: type(c.uuid, UUIDv7), name: c.name, user_uuid: type(c.user_uuid, UUIDv7)}
     )
-    |> repo().all()
+    |> repo().all(prefix: sql_prefix())
     |> Enum.map(fn c ->
       %{
         kind: "crm_contact",
@@ -229,7 +238,7 @@ defmodule PhoenixKitCalendar.Sources do
       limit: ^limit,
       select: %{uuid: type(co.uuid, UUIDv7), name: co.name}
     )
-    |> repo().all()
+    |> repo().all(prefix: sql_prefix())
     |> Enum.map(fn co ->
       %{kind: "crm_company", target_uuid: co.uuid, display_name: co.name, user_uuid: nil}
     end)
@@ -250,7 +259,7 @@ defmodule PhoenixKitCalendar.Sources do
         limit: 100,
         select: %{uuid: type(l.uuid, UUIDv7), name: l.name}
       )
-      |> repo().all()
+      |> repo().all(prefix: sql_prefix())
     else
       []
     end
@@ -271,7 +280,7 @@ defmodule PhoenixKitCalendar.Sources do
       where: u.uuid == type(^target_uuid, UUIDv7) and u.is_active == true,
       select: %{email: u.email, first_name: u.first_name, last_name: u.last_name}
     )
-    |> repo().one()
+    |> repo().one(prefix: sql_prefix())
     |> case do
       nil -> :error
       user -> {:ok, user_label(user)}
@@ -288,7 +297,7 @@ defmodule PhoenixKitCalendar.Sources do
       where: r.uuid == type(^target_uuid, UUIDv7) and r.status != "trashed",
       select: r.name
     )
-    |> repo().one()
+    |> repo().one(prefix: sql_prefix())
     |> case do
       name when is_binary(name) and name != "" -> {:ok, name}
       _ -> :error
@@ -316,7 +325,7 @@ defmodule PhoenixKitCalendar.Sources do
       where: sp.uuid == type(^uuid, UUIDv7) and sp.status != "trashed",
       select: type(sp.user_uuid, UUIDv7)
     )
-    |> repo().one()
+    |> repo().one(prefix: sql_prefix())
   rescue
     _ -> nil
   end
@@ -326,7 +335,7 @@ defmodule PhoenixKitCalendar.Sources do
       where: c.uuid == type(^uuid, UUIDv7) and c.status != "trashed",
       select: type(c.user_uuid, UUIDv7)
     )
-    |> repo().one()
+    |> repo().one(prefix: sql_prefix())
   rescue
     _ -> nil
   end

@@ -3,44 +3,25 @@ defmodule PhoenixKitCalendar.ParticipantsTest do
   Participants + live visibility resolution.
 
   Deliberately seeds the PHYSICAL staff/CRM/locations tables with
-  schemaless inserts — those modules' code is NOT loaded in this suite,
-  which is exactly the point: participant visibility and location
-  snapshots must work from the tables alone (they exist in every install
-  via core migrations).
+  schemaless inserts and never calls sibling module code: participant
+  visibility and location snapshots must work from the tables alone (they
+  exist in every install via the owning modules' chains). The sibling
+  modules are test-only deps whose chains build those tables in
+  test_helper.exs; where a test needs a source offered, it turns the REAL
+  module's enable flag on — never register a fake over the auto-discovered
+  module (it shadows `ModuleRegistry.get_by_key/1` and logs a duplicate).
   """
   use PhoenixKitCalendar.DataCase, async: false
 
-  alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKitCalendar.Events
   alias PhoenixKitCalendar.Participants
   alias PhoenixKitCalendar.Sources
 
-  defmodule FakeStaff do
-    def module_key, do: "staff"
-    def module_name, do: "Fake Staff"
-    def enabled?, do: true
-
-    def permission_metadata,
-      do: %{key: "staff", label: "Staff", icon: "hero-users", description: ""}
-  end
-
-  defmodule FakeCrm do
-    def module_key, do: "crm"
-    def module_name, do: "Fake CRM"
-    def enabled?, do: true
-    def permission_metadata, do: %{key: "crm", label: "CRM", icon: "hero-users", description: ""}
-  end
-
   defp with_sibling_modules(_ctx) do
-    ModuleRegistry.register(FakeStaff)
-    ModuleRegistry.register(FakeCrm)
-
-    on_exit(fn ->
-      ModuleRegistry.unregister(FakeStaff)
-      ModuleRegistry.unregister(FakeCrm)
-    end)
+    {:ok, _} = PhoenixKitStaff.enable_system()
+    {:ok, _} = PhoenixKitCRM.enable_system()
 
     :ok
   end
@@ -363,8 +344,8 @@ defmodule PhoenixKitCalendar.ParticipantsTest do
       alice: alice,
       event: event
     } do
-      # no fake staff/crm modules registered here — enablement is false even
-      # though the permission is held
+      # the real staff/CRM modules stay disabled here — enablement is false
+      # even though the permission is held
       scope =
         scope_for(alice, ["calendar", "calendar.invite_staff", "calendar.invite_crm"])
 
