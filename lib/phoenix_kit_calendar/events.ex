@@ -33,7 +33,7 @@ defmodule PhoenixKitCalendar.Events do
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Permissions
-  alias PhoenixKit.Utils.Date, as: DateUtils
+  alias PhoenixKit.Utils.TimeZone
   alias PhoenixKitCalendar.Schemas.Event
 
   @base_key "calendar"
@@ -308,19 +308,12 @@ defmodule PhoenixKitCalendar.Events do
   # side of a daylight-saving switch from now: a Tallinn viewer opening
   # January from September got bounds an hour early (today's +3 applied to a
   # +2 month), so the last local hour of January 31 fell out of the month and
-  # the last hour of December 31 leaked in. `parse_datetime_local/2` reads a
-  # wall clock in the zone on the date given, which is the question here.
+  # the last hour of December 31 leaked in. `TimeZone.date_start/2` resolves
+  # the date's midnight in the zone on that date (a midnight a DST switch
+  # skips is the instant the clocks jump to; an unresolvable value reads as
+  # UTC midnight).
   defp window_bounds(from, until, viewer_tz) do
-    {local_midnight(from, viewer_tz), local_midnight(until, viewer_tz)}
-  end
-
-  defp local_midnight(%Date{} = date, viewer_tz) do
-    case DateUtils.parse_datetime_local("#{Date.to_iso8601(date)}T00:00", viewer_tz) do
-      {:ok, utc} -> utc
-      # An unresolvable zone value falls back to UTC midnight — the same
-      # safe default `offset_to_seconds/1` answered with `0`.
-      _ -> DateTime.new!(date, ~T[00:00:00], "Etc/UTC")
-    end
+    {TimeZone.date_start(from, viewer_tz), TimeZone.date_start(until, viewer_tz)}
   end
 
   # ===========================================================================
@@ -406,35 +399,41 @@ defmodule PhoenixKitCalendar.Events do
   # cannot inherit a schema's prefix, so it is interpolated here at compile
   # time; `fragment/1` only accepts compile-time strings, which also keeps
   # the interpolated identifier out of reach of runtime input.
-  @sql_prefix Application.compile_env(:phoenix_kit, :prefix) || "public"
+  #
+  # Unset means unqualified, exactly like the schemas (`@schema_prefix nil`):
+  # the names then resolve through `search_path`, as every query of the
+  # install does. Defaulting to "public" here would split one install across
+  # two schemas wherever the tables live on `search_path` but not in `public`.
+  @sql_prefix Application.compile_env(:phoenix_kit, :prefix)
+  @qualifier if @sql_prefix, do: "#{@sql_prefix}.", else: ""
 
   @participants_user_sql """
-  EXISTS (SELECT 1 FROM #{@sql_prefix}.phoenix_kit_calendar_event_participants p
+  EXISTS (SELECT 1 FROM #{@qualifier}phoenix_kit_calendar_event_participants p
           WHERE p.event_uuid = ? AND p.kind = 'user' AND p.target_uuid = ANY(?))
   """
 
   @participants_staff_sql """
-  EXISTS (SELECT 1 FROM #{@sql_prefix}.phoenix_kit_calendar_event_participants p
+  EXISTS (SELECT 1 FROM #{@qualifier}phoenix_kit_calendar_event_participants p
           WHERE p.event_uuid = ? AND p.kind = 'staff_person' AND EXISTS (
-            SELECT 1 FROM #{@sql_prefix}.phoenix_kit_staff_people sp
+            SELECT 1 FROM #{@qualifier}phoenix_kit_staff_people sp
             WHERE sp.uuid = p.target_uuid AND sp.status <> 'trashed'
               AND sp.user_uuid = ANY(?)))
   """
 
   @participants_crm_contact_sql """
-  EXISTS (SELECT 1 FROM #{@sql_prefix}.phoenix_kit_calendar_event_participants p
+  EXISTS (SELECT 1 FROM #{@qualifier}phoenix_kit_calendar_event_participants p
           WHERE p.event_uuid = ? AND p.kind = 'crm_contact' AND EXISTS (
-            SELECT 1 FROM #{@sql_prefix}.phoenix_kit_crm_contacts c
+            SELECT 1 FROM #{@qualifier}phoenix_kit_crm_contacts c
             WHERE c.uuid = p.target_uuid AND c.status <> 'trashed'
               AND c.user_uuid = ANY(?)))
   """
 
   @participants_crm_company_sql """
-  EXISTS (SELECT 1 FROM #{@sql_prefix}.phoenix_kit_calendar_event_participants p
+  EXISTS (SELECT 1 FROM #{@qualifier}phoenix_kit_calendar_event_participants p
           WHERE p.event_uuid = ? AND p.kind = 'crm_company' AND EXISTS (
-            SELECT 1 FROM #{@sql_prefix}.phoenix_kit_crm_company_memberships m
-            JOIN #{@sql_prefix}.phoenix_kit_crm_contacts c2 ON c2.uuid = m.contact_uuid
-            JOIN #{@sql_prefix}.phoenix_kit_crm_companies co ON co.uuid = m.company_uuid
+            SELECT 1 FROM #{@qualifier}phoenix_kit_crm_company_memberships m
+            JOIN #{@qualifier}phoenix_kit_crm_contacts c2 ON c2.uuid = m.contact_uuid
+            JOIN #{@qualifier}phoenix_kit_crm_companies co ON co.uuid = m.company_uuid
             WHERE m.company_uuid = p.target_uuid AND co.status <> 'trashed'
               AND c2.status <> 'trashed' AND c2.user_uuid = ANY(?)))
   """
@@ -463,8 +462,6 @@ defmodule PhoenixKitCalendar.Events do
   # the module's own chain has run. A query naming a missing table fails as a
   # whole, so each kind is included only when its tables are there.
   defp participant_kind_dynamics(ids) do
-    p = sql_prefix()
-
     # `$n`, not `?`: Postgrex does not treat a `?` directly followed by `)`
     # as a placeholder, so `to_regclass(?)` would reach the server verbatim.
     %{rows: [[staff?, contacts?, memberships?, companies?]]} =
@@ -476,10 +473,10 @@ defmodule PhoenixKitCalendar.Events do
                to_regclass($4) IS NOT NULL
         """,
         [
-          p <> ".phoenix_kit_staff_people",
-          p <> ".phoenix_kit_crm_contacts",
-          p <> ".phoenix_kit_crm_company_memberships",
-          p <> ".phoenix_kit_crm_companies"
+          @qualifier <> "phoenix_kit_staff_people",
+          @qualifier <> "phoenix_kit_crm_contacts",
+          @qualifier <> "phoenix_kit_crm_company_memberships",
+          @qualifier <> "phoenix_kit_crm_companies"
         ]
       )
 

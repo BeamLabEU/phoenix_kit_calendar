@@ -31,14 +31,14 @@ Owner always has everything; Admin defaults to everything (Owner-revocable).
 ```elixir
 def deps do
   [
-    {:phoenix_kit_calendar, "~> 0.2"}
+    {:phoenix_kit_calendar, "~> 0.5"}
   ]
 end
 ```
 
-Then `mix deps.get` and run `mix phoenix_kit.update` in the host app (the events table ships as PhoenixKit core migration V141). Enable the module on `/admin/modules`.
+Then `mix deps.get` and run `mix phoenix_kit.update` in the host app (it runs the module's own migration chain, `PhoenixKitCalendar.Migrations`, which builds or adopts the calendar tables). Enable the module on `/admin/modules`.
 
-Requires `phoenix_kit` `>= 3.5.0 and < 4.0.0`.
+Requires `phoenix_kit` `>= 3.10.0 and < 4.0.0`.
 
 ## Development
 

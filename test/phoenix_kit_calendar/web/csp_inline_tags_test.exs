@@ -2,7 +2,7 @@ defmodule PhoenixKitCalendar.Web.CSPInlineTagsTest do
   @moduledoc """
   What this module renders has to pass a host's nonce Content-Security-Policy
   (`script-src 'self' 'nonce-…'`): every inline `<script>` / `<style>` in `lib/` carries the
-  nonce (`PhoenixKitCalendar.Web.CSP.nonce/1`) and nothing carries an inline event handler
+  nonce (`PhoenixKitWeb.CSP.nonce/1`) and nothing carries an inline event handler
   (no nonce covers an attribute). Modelled on core's `PhoenixKitWeb.CSPInlineTagsTest`.
 
   The module has no JavaScript of its own: `js_sources/0` ships the bundle of the
@@ -12,9 +12,8 @@ defmodule PhoenixKitCalendar.Web.CSPInlineTagsTest do
 
   No exemptions: the module renders no cached document and no e-mail.
   """
-  use ExUnit.Case, async: true
-
-  alias PhoenixKitCalendar.Web.CSP
+  # async: false — the rendered-widget tests set `:csp_nonce_assign_key`, global env.
+  use ExUnit.Case, async: false
 
   @doc_heredoc ~r/@(?:moduledoc|doc|typedoc)\s+(?:~[sS])?"""\n.*?\n\s*"""/s
   @tag_opening ~r/<(script|style)\b[^>]*>/s
@@ -38,7 +37,7 @@ defmodule PhoenixKitCalendar.Web.CSPInlineTagsTest do
           do: "#{path}:#{number}"
 
     assert offenders == [],
-           "inline tags without `nonce={CSP.nonce(kind)}` (PhoenixKitCalendar.Web.CSP):\n" <>
+           "inline tags without `nonce={CSP.nonce(kind)}` (PhoenixKitWeb.CSP):\n" <>
              Enum.join(offenders, "\n")
   end
 
@@ -101,33 +100,67 @@ defmodule PhoenixKitCalendar.Web.CSPInlineTagsTest do
     end
   end
 
-  describe "CSP.nonce/1" do
-    test "is nil when the host set no nonce, so no attribute is rendered" do
-      assert CSP.nonce(:style) == nil
-      assert CSP.nonce(:script) == nil
+  describe "the widgets' <style>, rendered" do
+    setup do
+      previous = Application.get_env(:phoenix_kit, :csp_nonce_assign_key)
+
+      on_exit(fn ->
+        if previous,
+          do: Application.put_env(:phoenix_kit, :csp_nonce_assign_key, previous),
+          else: Application.delete_env(:phoenix_kit, :csp_nonce_assign_key)
+      end)
     end
 
-    # Only a core that has `PhoenixKitWeb.CSP` can hand one over; on an older core this module
-    # must keep compiling and answering nil (the test above).
-    if Code.ensure_loaded?(PhoenixKitWeb.CSP) and
-         function_exported?(PhoenixKitWeb.CSP, :put_nonces, 1) do
-      test "is the nonce core read from the request" do
-        previous = Application.get_env(:phoenix_kit, :csp_nonce_assign_key)
-        Application.put_env(:phoenix_kit, :csp_nonce_assign_key, :csp_nonce)
+    test "carries no nonce attribute when the host set none" do
+      Application.delete_env(:phoenix_kit, :csp_nonce_assign_key)
+      PhoenixKitWeb.CSP.put_nonces(Plug.Test.conn(:get, "/"))
 
-        on_exit(fn ->
-          if previous,
-            do: Application.put_env(:phoenix_kit, :csp_nonce_assign_key, previous),
-            else: Application.delete_env(:phoenix_kit, :csp_nonce_assign_key)
-        end)
-
-        conn = Plug.Conn.assign(Plug.Test.conn(:get, "/"), :csp_nonce, "n0nce")
-        # credo:disable-for-next-line Credo.Check.Refactor.Apply
-        apply(PhoenixKitWeb.CSP, :put_nonces, [conn])
-
-        assert CSP.nonce(:style) == "n0nce"
-        assert CSP.nonce(:script) == "n0nce"
+      for {_widget, html} <- rendered_widgets() do
+        assert html =~ "<style"
+        refute html =~ "nonce="
       end
+    end
+
+    test "carries the nonce core read from the request" do
+      Application.put_env(:phoenix_kit, :csp_nonce_assign_key, :csp_nonce)
+
+      Plug.Test.conn(:get, "/")
+      |> Plug.Conn.assign(:csp_nonce, "n0nce")
+      |> PhoenixKitWeb.CSP.put_nonces()
+
+      for {widget, html} <- rendered_widgets() do
+        assert html =~ ~s(<style nonce="n0nce">), "#{inspect(widget)} renders no nonce"
+      end
+    end
+  end
+
+  # The two widgets with a <style>, their `render/1` given an event list so the
+  # styled branch (not the empty state) is what comes out — no database needed.
+  defp rendered_widgets do
+    event = %PhoenixKitCalendar.Schemas.Event{
+      uuid: "019a0000-0000-7000-8000-000000000001",
+      title: "Standup",
+      all_day: true,
+      starts_on: Date.utc_today(),
+      ends_on: Date.add(Date.utc_today(), 1),
+      status: "active"
+    }
+
+    for widget <- [
+          PhoenixKitCalendar.Web.UpcomingWidget,
+          PhoenixKitCalendar.Web.TodayAgendaWidget
+        ] do
+      assigns = %{
+        id: "w",
+        events: [event],
+        limit: 5,
+        show_location: true,
+        today: Date.utc_today(),
+        view: "detailed",
+        viewer_tz: "Etc/UTC"
+      }
+
+      {widget, assigns |> widget.render() |> Phoenix.LiveViewTest.rendered_to_string()}
     end
   end
 

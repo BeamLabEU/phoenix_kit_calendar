@@ -9,7 +9,8 @@ defmodule PhoenixKitCalendar.SchemaPrefixConformanceTest do
   public installs, broken on prefixed ones.
 
   Raw SQL (fragments, `to_regclass` lookups) cannot inherit the schema's
-  prefix, so it must interpolate it explicitly (`sql_prefix()` + `".table"`);
+  prefix, so it must interpolate it explicitly (`\#{@qualifier}table`, where
+  `@qualifier` is `"prefix."` or `""` when no prefix is configured);
   schemaless `from(x in "table")` sources must run with `prefix:` passed
   to the repo call. Both are scanned for below.
   """
@@ -35,7 +36,7 @@ defmodule PhoenixKitCalendar.SchemaPrefixConformanceTest do
 
   test "raw SQL in lib/ qualifies every phoenix_kit_* table with the schema prefix" do
     # A bare `FROM phoenix_kit_…` / `to_regclass('phoenix_kit_…')` resolves
-    # through search_path; the qualified form is `#{sql_prefix()}.phoenix_kit_…`
+    # through search_path; the qualified form is `#{@qualifier}phoenix_kit_…`
     # (or a `?` parameter), which this pattern does not match.
     bare = ~r/\b(?:FROM|JOIN|INTO|UPDATE|TABLE|to_regclass\()\s*['"]?phoenix_kit_/i
 
@@ -46,7 +47,7 @@ defmodule PhoenixKitCalendar.SchemaPrefixConformanceTest do
           do: "#{path}:#{number}: #{String.trim(line)}"
 
     assert offenders == [],
-           "unqualified raw-SQL table reference (interpolate `\#{sql_prefix()}.` " <>
+           "unqualified raw-SQL table reference (interpolate `\#{@qualifier}` " <>
              "or pass the name as a parameter):\n" <> Enum.join(offenders, "\n")
   end
 
@@ -67,5 +68,19 @@ defmodule PhoenixKitCalendar.SchemaPrefixConformanceTest do
            "a schemaless `from(x in \"phoenix_kit_…\")` without `prefix: sql_prefix()` " <>
              "on its repo call resolves through search_path on a --prefix install: " <>
              Enum.join(offenders, "\n")
+  end
+
+  test "an unset prefix stays unset in lib/ (no \"public\" default)" do
+    # The schemas compile `@schema_prefix nil` when no prefix is configured,
+    # so their queries resolve through search_path. Raw SQL and schemaless
+    # sources must do the same: a `|| "public"` default would send them to
+    # another schema than the schemas on an install whose tables are found
+    # through search_path.
+    offenders =
+      for path <- Path.wildcard("lib/**/*.ex"),
+          File.read!(path) =~ ~r/compile_env\(:phoenix_kit, :prefix\)\s*\|\|/,
+          do: path
+
+    assert offenders == [], "prefix defaulted instead of left nil: #{inspect(offenders)}"
   end
 end

@@ -123,13 +123,13 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
     # column → site "time_zone" setting → "0"). Storage is UTC; every
     # wall-clock the viewer sees or types is converted through these.
     site_tz = site_timezone()
-    viewer_tz = viewer_timezone(scope, site_tz)
+    viewer_tz = TimeZone.for_viewer(scope)
 
     # The VIEWER's today, not UTC's — the same basis the widgets use
     # (`WidgetSupport.local_today/1`). From UTC, a Tallinn viewer between
     # local midnight and 03:00 had yesterday highlighted, and on the first of
     # a month the page opened on the previous month.
-    today = DateTime.utc_now() |> DateUtils.shift_to_offset(viewer_tz) |> DateTime.to_date()
+    today = TimeZone.local_date(DateTime.utc_now(), viewer_tz)
     {from, until} = DateHelpers.visible_range(:month, today)
 
     socket =
@@ -1054,14 +1054,6 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
     _ -> "0"
   end
 
-  defp viewer_timezone(scope, site_tz) do
-    # scope is the always-present LV assign; its `user` may be nil though.
-    case scope.user do
-      %{user_timezone: tz} when is_binary(tz) and tz != "" -> tz
-      _ -> site_tz
-    end
-  end
-
   # The effective offset of a calendar owner: self → viewer; anyone else →
   # the people list (all active users, already resolved), with a direct
   # lookup as the fallback for completeness.
@@ -1116,14 +1108,12 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
   defp tz_differs?(a, b), do: not same_zone?(normalize_tz(a), normalize_tz(b))
 
   defp same_zone?(a, b) do
-    if identifier?(a) and identifier?(b) do
+    if TimeZone.identifier?(a) and TimeZone.identifier?(b) do
       TimeZone.effectively_same?(a, b)
     else
       year_signature(a) == year_signature(b)
     end
   end
-
-  defp identifier?(tz), do: TimeZone.identifier?(tz)
 
   # What noon means in UTC on the 1st and 15th of every month of this year.
   # A fixed offset gives the same answer all year, so it equals a zone only
@@ -1134,19 +1124,15 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
   # called it a fixed "+1". Fortnightly catches any regime that lasts two
   # weeks, which every real one does. This year's rules, not "forever":
   # rules change, and the question is whether the two disagree under the
-  # rules in force. Goes through `parse_datetime_local/2`, which every core
-  # in the pin range has and which resolves per instant on the ones that
-  # know IANA ids.
+  # rules in force. `TimeZone.from_wall/2` resolves each wall clock at its
+  # own instant.
   defp year_signature(tz) do
     year = Date.utc_today().year
 
     for month <- 1..12, day <- [1, 15] do
-      case DateUtils.parse_datetime_local(
-             "#{year}-#{String.pad_leading("#{month}", 2, "0")}-#{String.pad_leading("#{day}", 2, "0")}T12:00",
-             tz
-           ) do
+      case TimeZone.from_wall(NaiveDateTime.new!(year, month, day, 12, 0, 0), tz) do
         {:ok, utc} -> DateTime.to_unix(utc)
-        _ -> nil
+        :error -> nil
       end
     end
   end

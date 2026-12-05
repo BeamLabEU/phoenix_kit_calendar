@@ -430,9 +430,6 @@ defmodule PhoenixKitCalendar.ParticipantsTest do
       seed("phoenix_kit_staff_people", %{user_uuid: dump_uuid(bob.uuid), name: "Bob Staff"})
       with_sibling_modules(%{})
 
-      scope =
-        scope_for(alice, ["calendar", "calendar.invite_platform_users", "calendar.invite_staff"])
-
       # a page large enough to reach bob's staff row without the user-source
       # dedup shadowing it: query staff-only for the staff row, users-only for
       # the user row, and assert the dedup_id matches (client cross-page dedup)

@@ -41,8 +41,9 @@ defmodule PhoenixKitCalendar.Sources do
   # the value `PhoenixKit.SchemaPrefix` bakes into the schemas — see Events):
   # every schemaless source below reads a PHYSICAL table, so each query
   # carries the prefix explicitly — on a `--prefix` install the bare name
-  # would resolve through `search_path`.
-  @sql_prefix Application.compile_env(:phoenix_kit, :prefix) || "public"
+  # would resolve through `search_path`. Unset is `nil` (no prefix), as on
+  # the schemas, so an unprefixed install keeps resolving through it.
+  @sql_prefix Application.compile_env(:phoenix_kit, :prefix)
 
   defp sql_prefix, do: @sql_prefix
 

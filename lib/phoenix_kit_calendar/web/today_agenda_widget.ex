@@ -14,9 +14,9 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKitCalendar.Schemas.Event
-  alias PhoenixKitCalendar.Web.CSP
   alias PhoenixKitCalendar.Web.WidgetSupport
   alias PhoenixKitWeb.Components.Core.EmptyState
+  alias PhoenixKitWeb.CSP
 
   @impl true
   def update(assigns, socket) do

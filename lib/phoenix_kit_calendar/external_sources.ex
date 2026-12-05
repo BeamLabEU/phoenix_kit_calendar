@@ -92,10 +92,7 @@ defmodule PhoenixKitCalendar.ExternalSources do
   end
 
   defp provider_modules do
-    discovered =
-      if Code.ensure_loaded?(PhoenixKit.ModuleRegistry),
-        do: PhoenixKit.ModuleRegistry.all_modules(),
-        else: []
+    discovered = PhoenixKit.ModuleRegistry.all_modules()
 
     configured =
       :phoenix_kit_calendar

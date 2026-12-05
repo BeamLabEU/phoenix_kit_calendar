@@ -13,20 +13,24 @@ defmodule PhoenixKitCalendar.Web.WidgetSupport do
   core's per-instant helpers).
   """
 
+  alias PhoenixKit.Utils.TimeZone
   alias PhoenixKitCalendar.Events
   alias PhoenixKitCalendar.Schemas.Event
 
-  @doc "The viewer's timezone value — an IANA id or a legacy offset (never raises)."
+  @doc """
+  The viewer's timezone value — an IANA id or a legacy offset (never raises):
+  their `user_timezone`, else the site's `time_zone`, else `"0"`
+  (`TimeZone.for_viewer/1`).
+  """
   @spec viewer_tz(term()) :: String.t()
   def viewer_tz(scope) do
-    case scope && scope.user do
-      %{user_timezone: tz} when is_binary(tz) and tz != "" -> tz
-      %{} = user -> PhoenixKit.Utils.Date.get_user_timezone(user)
-      _ -> "0"
-    end
+    TimeZone.for_viewer(scope_user(scope))
   rescue
     _ -> "0"
   end
+
+  defp scope_user(%{user: user}), do: user
+  defp scope_user(_scope), do: nil
 
   @doc "The viewer's user uuid, or nil when there is no authenticated scope."
   @spec viewer_uuid(term()) :: binary() | nil
@@ -34,11 +38,7 @@ defmodule PhoenixKitCalendar.Web.WidgetSupport do
 
   @doc "The viewer's LOCAL today (their offset frame), not UTC today."
   @spec local_today(term()) :: Date.t()
-  def local_today(scope) do
-    DateTime.utc_now()
-    |> PhoenixKit.Utils.Date.shift_to_offset(viewer_tz(scope))
-    |> DateTime.to_date()
-  end
+  def local_today(scope), do: TimeZone.local_date(DateTime.utc_now(), viewer_tz(scope))
 
   @doc """
   The viewer's non-cancelled events overlapping `[from, until)` (dates in the

@@ -16,9 +16,9 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKitCalendar.Schemas.Event
-  alias PhoenixKitCalendar.Web.CSP
   alias PhoenixKitCalendar.Web.WidgetSupport
   alias PhoenixKitWeb.Components.Core.EmptyState
+  alias PhoenixKitWeb.CSP
 
   # How far ahead the widget looks for "upcoming" events.
   @horizon_days 60
