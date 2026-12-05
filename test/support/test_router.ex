@@ -6,9 +6,8 @@ defmodule PhoenixKitCalendar.Test.Router do
 
   `PhoenixKit.Utils.Routes.path/1` defaults to no URL prefix when the
   `phoenix_kit_settings` table is unavailable. Admin paths carry the
-  default locale (`/en/admin/calendar`) on a multilingual site and on every
-  core before 2.62; from 2.62 a single-language site writes
-  `/admin/calendar`. Both are mounted.
+  default locale (`/en/admin/calendar`) on a multilingual site; a
+  single-language site writes `/admin/calendar`. Both are mounted.
   """
 
   use Phoenix.Router
@@ -30,8 +29,8 @@ defmodule PhoenixKitCalendar.Test.Router do
       layout: {PhoenixKitCalendar.Test.Layouts, :app},
       on_mount: {PhoenixKitCalendar.Test.Hooks, :assign_scope} do
       # Both shapes the page's own URL takes: with the language segment (a
-      # multilingual site, and every site before core 2.62) and without it
-      # (a single-language site from core 2.62 on, which a test site is).
+      # multilingual site) and without it (a single-language site, which a
+      # test site is).
       live("/en/admin/calendar", CalendarLive, :index)
       live("/admin/calendar", CalendarLive, :index, as: :bare_calendar)
     end

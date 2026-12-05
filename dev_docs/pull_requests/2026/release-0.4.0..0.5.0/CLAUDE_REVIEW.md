@@ -77,6 +77,14 @@ reimplementing each of them:
 - `ExternalSources` no longer checks `Code.ensure_loaded?(ModuleRegistry)`,
   which every core in the range has.
 - The AGENTS.md TODO about collapsing these helpers is done and removed.
+- Second pass, after the maintainer asked for more of the old-core code to go:
+  `CalendarLive.site_timezone/0` dropped its rescue
+  (`Settings.get_setting/2` already answers the default when the DB is down),
+  `tz_label/1` calls `TimeZone.label/1` instead of its
+  `Settings.get_timezone_label/1` delegate, and `dev_docs/guides/timezones.md`
+  loses the feature-detection paragraph and the "pending collapse" section.
+  The test router's "core 2.62" comments now describe the two URL shapes
+  without the version history.
 
 One behaviour changes slightly. A widget with no scope (or a scope without
 a user) now uses the site's `time_zone`, not `"0"`. That is the same rule
@@ -91,6 +99,12 @@ builds or adopts the tables. **Fixed** (`~> 0.5`, own chain, floor 3.10.0).
 
 ### NITPICK — fixed
 
+- The people list took a colleague's zone as `u.user_timezone || site_tz`,
+  so a stored `""` stayed `""`. The modal's input frame then read it as UTC,
+  where core's rule (`for_viewer/1`) reads it as the site default. The list and
+  the direct owner lookup now share `effective_tz/2`, which treats `""` as
+  unset. Core's changeset normalises `""` to nil, so only a row written around
+  it is affected.
 - The CSP test module changes the global `:csp_nonce_assign_key` env in its
   render tests, so it now runs `async: false`.
 - `participants_test.exs`: an unused `scope` binding printed a compiler

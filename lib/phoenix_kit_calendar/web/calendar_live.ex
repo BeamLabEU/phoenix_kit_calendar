@@ -122,7 +122,8 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
     # Timezone values (an IANA id or a legacy offset), core's model (user
     # column → site "time_zone" setting → "0"). Storage is UTC; every
     # wall-clock the viewer sees or types is converted through these.
-    site_tz = site_timezone()
+    # (`Settings.get_setting/2` answers the default when the DB is down.)
+    site_tz = PhoenixKit.Settings.get_setting("time_zone", "0")
     viewer_tz = TimeZone.for_viewer(scope)
 
     # The VIEWER's today, not UTC's — the same basis the widgets use
@@ -908,8 +909,8 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
         label: Sources.user_label(u),
         email: u.email,
         has_access?: Map.has_key?(access_set, u.uuid),
-        # effective offset: personal setting, else the site default
-        tz: u.user_timezone || site_tz
+        # personal setting, else the site default ("" counts as unset)
+        tz: effective_tz(u.user_timezone, site_tz)
       }
     end)
   end
@@ -1040,19 +1041,19 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
 
   # ── Timezones ───────────────────────────────────────────────────────────
   #
-  # Core's model is OFFSET-HOURS STRINGS ("0", "3", "-5"): the user's
-  # `user_timezone` column, falling back to the site "time_zone" setting.
-  # Events are STORED in UTC; the form displays/accepts wall-clock in an
-  # "input frame" — normally the viewer's offset, switchable to the target
-  # calendar owner's offset when the two differ (the modal checkbox). The
-  # changeset always holds UTC, so toggling the frame re-renders the same
-  # instant in the other offset instead of silently reinterpreting digits.
+  # Core's model: an IANA id or a legacy offset string, from the user's
+  # `user_timezone` column, falling back to the site "time_zone" setting
+  # (`TimeZone.for_viewer/1`). Events are STORED in UTC; the form
+  # displays/accepts wall-clock in an "input frame" — normally the viewer's
+  # zone, switchable to the target calendar owner's when the two differ (the
+  # modal checkbox). The changeset always holds UTC, so toggling the frame
+  # re-renders the same instant in the other zone instead of silently
+  # reinterpreting digits.
 
-  defp site_timezone do
-    PhoenixKit.Settings.get_setting("time_zone", "0")
-  rescue
-    _ -> "0"
-  end
+  # A person's effective zone: their own value, else the site default — the
+  # `for_viewer/1` rule with the site value read once for the whole list.
+  defp effective_tz(tz, _site_tz) when is_binary(tz) and tz != "", do: tz
+  defp effective_tz(_tz, site_tz), do: site_tz
 
   # The effective offset of a calendar owner: self → viewer; anyone else →
   # the people list (all active users, already resolved), with a direct
@@ -1075,10 +1076,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
           select: u.user_timezone
         )
         |> RepoHelper.repo().one()
-        |> case do
-          tz when is_binary(tz) and tz != "" -> tz
-          _ -> site_tz
-        end
+        |> effective_tz(site_tz)
     end
   rescue
     _ -> socket.assigns.viewer_tz
@@ -1208,7 +1206,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
   # was a `Float.parse/1` of the value, which named every IANA zone "UTC": the
   # very banner the identity comparison made appear said "Alice is in UTC —
   # you are in UTC".
-  defp tz_label(tz), do: PhoenixKit.Settings.get_timezone_label(to_string(tz))
+  defp tz_label(tz), do: TimeZone.label(tz)
 
   # (The changeset always holds the EXCLUSIVE end — the inclusive "last
   # day" conversion happens ONLY at render, via inclusive_end_display/1.
