@@ -2,12 +2,28 @@
 
 ### Changed
 
-- **Core floor raised to `>= 3.10.0 and < 4.0.0`.** The calendar now calls core directly where it used to feature-detect or keep its own copy: `PhoenixKitWeb.CSP` for the nonce, `TimeZone.for_viewer/1` for the viewer's zone, `TimeZone.date_start/2` for the month window's bounds, `TimeZone.local_date/2` for "today" and `TimeZone.from_wall/2` for the zone comparison. The same goes for `TimeZone.identifier?/1` / `effectively_same?/2`, `Auth.merge_user_custom_fields/3`, the Postgres test preflight and the module-chain check. Hosts on an older core stay on 0.4.0. No migration.
-- **The module works under a nonce Content-Security-Policy** (`script-src 'self' 'nonce-…'`, no `'unsafe-inline'`). The `<style>` of the "Upcoming events" and "Today's agenda" dashboard widgets carries the host's nonce (`PhoenixKitWeb.CSP.nonce(:style)`). Without one, no attribute is rendered. The people search form no longer has an inline `onsubmit="return false;"`. An empty `phx-submit` JS command now makes LiveView take the submit and do nothing, so pressing Enter in the field still does nothing and the search still runs as you type. No migration.
-- **Raw SQL and schemaless source queries use the install's schema prefix** (`config :phoenix_kit, prefix:`). This covers the participant-visibility fragments, the sibling-table existence probe and every `from(x in "phoenix_kit_…")` source. They now query the same schema as the module's Ecto schemas instead of whichever one `search_path` finds. With no prefix configured they stay unqualified and resolve through `search_path`, as the schemas do. No migration.
-- A dashboard widget with no signed-in viewer now uses the site's `time_zone` setting, not `"0"`, the same rule as the calendar page.
-- A colleague whose stored timezone is an empty string is read as the site default (core's rule) when entering times in their zone, not as UTC.
-- Test-only: the participant and LiveView suites turn on the real staff, CRM and locations modules (test-only deps) instead of registering fake modules with the same keys.
+- **Core floor raised to `>= 3.10.0 and < 4.0.0`.** Hosts on an older core stay on 0.4.0. The calendar now calls core directly wherever it used to check whether a function existed or keep its own copy:
+  - `PhoenixKitWeb.CSP` for the nonce;
+  - `TimeZone.for_viewer/1` for the viewer's zone;
+  - `TimeZone.date_start/2` for the bounds of the month window;
+  - `TimeZone.local_date/2` for "today";
+  - `TimeZone.from_wall/2` for the zone comparison;
+  - `TimeZone.identifier?/1` / `effectively_same?/2` and `Auth.merge_user_custom_fields/3`.
+
+  No migration.
+- **The module works under a nonce Content-Security-Policy** (`script-src 'self' 'nonce-…'`, no `'unsafe-inline'`). The `<style>` of the "Upcoming events" and "Today's agenda" dashboard widgets carries the host's nonce (`PhoenixKitWeb.CSP.nonce(:style)`). The host sets the nonce up through core (`config :phoenix_kit, csp_nonce_assign_key: …`, see core's `PhoenixKitWeb.CSP`). Without one, no attribute is rendered. The people search form no longer has an inline `onsubmit="return false;"`. An empty `phx-submit` JS command takes the submit instead, so pressing Enter in the field still does nothing and the search still runs as you type. No migration.
+- A dashboard widget with no signed-in viewer now uses the site's `time_zone` setting, not `"0"`. That is the same rule as the calendar page.
+- Test-only: the participant and LiveView suites turn on the real staff, CRM and locations modules (test-only deps) instead of registering fake modules with the same keys. The test helper calls core's Postgres preflight and module-chain check directly.
+
+### Fixed
+
+- **Installs with a schema prefix** (`config :phoenix_kit, prefix:`). These read the same schema as the module's Ecto schemas now, not whichever one `search_path` finds:
+  - the participant-visibility SQL;
+  - the check for the staff and CRM tables;
+  - the participant and location searches.
+
+  With no prefix configured, these queries stay unqualified and resolve through `search_path`, as the schemas do. No migration.
+- A colleague's stored timezone that is an empty string now reads as the site default (core's rule), not as UTC, when you enter times in their zone.
 
 ## 0.4.0 - 2026-10-27
 
