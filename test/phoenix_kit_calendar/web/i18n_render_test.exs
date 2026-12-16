@@ -7,6 +7,8 @@ defmodule PhoenixKitCalendar.Web.I18nRenderTest do
   """
   use PhoenixKitCalendar.LiveCase, async: false
 
+  import Ecto.Query, only: [from: 2]
+
   alias PhoenixKit.Users.Auth
   alias PhoenixKitCalendar.Events
   alias PhoenixKitCalendar.Test.Repo
@@ -144,6 +146,66 @@ defmodule PhoenixKitCalendar.Web.I18nRenderTest do
 
       assert html =~ "Событие сохранено"
       refute html =~ "Event saved"
+    end
+
+    # The notice is a whole sentence per frame (not one with a swapped noun),
+    # and it follows the toggle: the template names the assigns it reads.
+    for {locale, viewer_frame, owner_frame} <- [
+          {"en", "Times are shown in your timezone.", "Times are shown in their timezone."},
+          {"ru", "Время показано по вашему часовому поясу.",
+           "Время показано по часовому поясу владельца календаря."}
+        ] do
+      test "the timezone notice names the frame the times are in (#{locale})", %{
+        conn: conn,
+        me: me
+      } do
+        {:ok, other} =
+          Auth.register_user(%{
+            email: "i18n_tz_#{System.unique_integer([:positive])}@example.com",
+            password: "ValidPassword123!"
+          })
+
+        {:ok, other_bin} = Ecto.UUID.dump(other.uuid)
+
+        Repo.update_all(
+          from(u in "phoenix_kit_users", where: u.uuid == ^other_bin),
+          set: [user_timezone: "America/New_York"]
+        )
+
+        {:ok, event} =
+          Events.create_event(scope(other), other.uuid, %{
+            "title" => "Their standup",
+            "starts_at" => DateTime.new!(Date.utc_today(), ~T[12:00:00], "Etc/UTC"),
+            "ends_at" => DateTime.new!(Date.utc_today(), ~T[13:00:00], "Etc/UTC")
+          })
+
+        {:ok, view, _html} =
+          conn
+          |> put_test_scope(
+            fake_scope(
+              user_uuid: me.uuid,
+              permissions: ["calendar", "calendar.view_others", "calendar.edit_others"],
+              user_timezone: "Europe/Tallinn"
+            )
+          )
+          |> put_test_locale(unquote(locale))
+          |> live("/en/admin/calendar")
+
+        send(view.pid, {:calendar_event_click, event.uuid})
+        html = render(view)
+
+        # times open in the VIEWER's frame
+        assert html =~ unquote(viewer_frame)
+        refute html =~ unquote(owner_frame)
+
+        html =
+          view
+          |> form("#calendar-event-form", %{"owner_tz_entry" => "true"})
+          |> render_change()
+
+        assert html =~ unquote(owner_frame)
+        refute html =~ unquote(viewer_frame)
+      end
     end
 
     test "stays English in English", %{conn: conn, me: me} do

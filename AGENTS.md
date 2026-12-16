@@ -13,7 +13,7 @@ carry participants drawn from platform users, staff, and CRM contacts and
 companies, plus a linked location; all of that is read schemalessly from the
 sibling tables, so no sibling module code is required.
 
-- **Depends on:** `phoenix_kit` `>= 3.10.0 and < 4.0.0` (Hex), `phoenix_live_calendar` `~> 0.2` (hard; the server-rendered month component, `MiniCalendar`, and the hook bundle), `phoenix_live_view` `~> 1.1`.
+- **Depends on:** `phoenix_kit` `>= 3.10.0 and < 4.0.0` (Hex), `phoenix_live_calendar` `~> 0.2` (hard; the server-rendered month component, `MiniCalendar`, and the hook bundle), `gettext` `~> 1.0` (the module's own backend), `phoenix_live_view` `~> 1.1`.
 - **Consumed by:** nothing calls the `Events` API. `phoenix_kit_dashboards` discovers `phoenix_kit_widgets/0` at runtime (duck-typed, one-way; no dependency in either direction).
 - **Admin surface:** one tab, `:admin_calendar` at `/admin/calendar` (`Web.CalendarLive`, `live_view:` routing, group `:admin_modules`, priority 645, `match: :prefix`, permission `calendar`).
 - **Module key** `"calendar"`; settings prefix `calendar_` (`calendar_enabled`).
@@ -98,6 +98,7 @@ Repo-local aliases:
 lib/phoenix_kit_calendar.ex             PhoenixKit.Module impl: module_key/0, enabled?/0, permission_metadata/0,
                                         admin_tabs/0, css_sources/0, js_sources/0, phoenix_kit_widgets/0
 lib/phoenix_kit_calendar/
+  gettext.ex                            the module's Gettext backend (catalogues in priv/gettext/)
   events.ex                             Events context: can_view?/2, can_edit?/2, list_events/5, list_all_events/4,
                                         get_event/2, readable?/2, participant?/2, count_events_by_owner/4,
                                         create/update/delete, live location names, activity log + broadcast
@@ -109,6 +110,7 @@ lib/phoenix_kit_calendar/
   schemas/event.ex                      Event (time-shape validation, color/status whitelists)
   schemas/participant.ex                Participant (kind/target shape, unique constraints)
   web/calendar_live.ex                  the admin page: layers panel, event modal, tz frame, pickers
+  web/texts.ex                          month / weekday names, grid labels, short dates in the viewer's language
   web/widget_support.ex                 viewer-scoped, fail-soft helpers shared by the widgets
   web/upcoming_widget.ex                calendar.upcoming
   web/today_agenda_widget.ex            calendar.today

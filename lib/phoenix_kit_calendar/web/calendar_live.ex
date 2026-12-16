@@ -1420,18 +1420,10 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
 
   # Whose clock the form times are shown in. Two whole sentences rather than
   # one with a swapped "their/your timezone": most languages inflect the word.
-  defp tz_notice(assigns) do
-    name =
-      owner_label(
-        assigns.people,
-        assigns.own_uuid,
-        (assigns.editing_event && assigns.editing_event.owner_uuid) || assigns.new_event_owner
-      )
-
-    owner_tz = tz_label(assigns.modal_owner_tz)
-    viewer_tz = tz_label(assigns.viewer_tz)
-
-    if assigns.enter_in_owner_tz? do
+  # Takes its values rather than `assigns`, so the template names the assigns
+  # it reads and LiveView re-renders the sentence only when one of them changes.
+  defp tz_notice(name, owner_tz, viewer_tz, owner_frame?) do
+    if owner_frame? do
       gettext(
         "%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in their timezone.",
         name: name,
@@ -1754,7 +1746,16 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
               <div :if={@owner_tz_differs?} class="alert alert-info py-2 text-sm flex-wrap gap-2">
                 <.icon name="hero-clock" class="w-4 h-4 shrink-0" />
                 <span>
-                  {tz_notice(assigns)}
+                  {tz_notice(
+                    owner_label(
+                      @people,
+                      @own_uuid,
+                      (@editing_event && @editing_event.owner_uuid) || @new_event_owner
+                    ),
+                    tz_label(@modal_owner_tz),
+                    tz_label(@viewer_tz),
+                    @enter_in_owner_tz?
+                  )}
                 </span>
                 <.checkbox
                   name="owner_tz_entry"
