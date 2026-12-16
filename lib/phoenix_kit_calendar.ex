@@ -48,6 +48,7 @@ defmodule PhoenixKitCalendar do
   """
 
   use PhoenixKit.Module
+  use Gettext, backend: PhoenixKitCalendar.Gettext
 
   alias PhoenixKit.Dashboard.Tab
   alias PhoenixKit.Settings
@@ -64,7 +65,7 @@ defmodule PhoenixKitCalendar do
 
   @impl PhoenixKit.Module
   @doc "Display name shown in the admin UI."
-  def module_name, do: "Calendar"
+  def module_name, do: gettext_noop("Calendar")
 
   @impl PhoenixKit.Module
   @doc """
@@ -123,34 +124,37 @@ defmodule PhoenixKitCalendar do
   def permission_metadata do
     %{
       key: module_key(),
-      label: "Calendar",
+      label: gettext_noop("Calendar"),
       icon: "hero-calendar-days",
-      description: "Personal calendars — own calendar per user",
+      description: gettext_noop("Personal calendars — own calendar per user"),
+      # The matrix looks the label up as a msgid in this backend; the
+      # sub-permission labels inherit it.
+      gettext_backend: PhoenixKitCalendar.Gettext,
       sub_permissions: [
         %{
           key: "view_others",
-          label: "View other users' calendars",
-          description: "Read-only access to other users' calendars"
+          label: gettext_noop("View other users' calendars"),
+          description: gettext_noop("Read-only access to other users' calendars")
         },
         %{
           key: "edit_others",
-          label: "Edit other users' calendars",
-          description: "Create, edit, and delete events on other users' calendars"
+          label: gettext_noop("Edit other users' calendars"),
+          description: gettext_noop("Create, edit, and delete events on other users' calendars")
         },
         %{
           key: "invite_platform_users",
-          label: "Invite platform users",
-          description: "Add platform users as event participants"
+          label: gettext_noop("Invite platform users"),
+          description: gettext_noop("Add platform users as event participants")
         },
         %{
           key: "invite_staff",
-          label: "Invite staff",
-          description: "Add staff people as event participants"
+          label: gettext_noop("Invite staff"),
+          description: gettext_noop("Add staff people as event participants")
         },
         %{
           key: "invite_crm",
-          label: "Invite CRM contacts",
-          description: "Add CRM contacts and companies as event participants"
+          label: gettext_noop("Invite CRM contacts"),
+          description: gettext_noop("Add CRM contacts and companies as event participants")
         }
       ]
     }
@@ -162,7 +166,8 @@ defmodule PhoenixKitCalendar do
     [
       %Tab{
         id: :admin_calendar,
-        label: "Calendar",
+        label: gettext_noop("Calendar"),
+        gettext_backend: PhoenixKitCalendar.Gettext,
         icon: "hero-calendar-days",
         path: "calendar",
         priority: 645,
@@ -207,52 +212,63 @@ defmodule PhoenixKitCalendar do
     [
       %{
         key: "calendar.upcoming",
-        name: "Upcoming events",
-        description: "Your next calendar events, soonest first.",
+        name: gettext_noop("Upcoming events"),
+        description: gettext_noop("Your next calendar events, soonest first."),
         icon: "hero-calendar-days",
         # Offered only when this module is enabled + permitted for the viewer.
         module_key: module_key(),
         component: PhoenixKitCalendar.Web.UpcomingWidget,
-        category: "Calendar",
+        category: gettext_noop("Calendar"),
         default_size: %{w: 12, h: 8},
         min_size: %{w: 8, h: 4},
         refresh_interval: 60_000,
         views: [
-          %{key: "detailed", name: "Detailed", min_size: %{w: 8, h: 6}},
-          %{key: "compact", name: "Compact", min_size: %{w: 8, h: 4}}
+          %{key: "detailed", name: gettext_noop("Detailed"), min_size: %{w: 8, h: 6}},
+          %{key: "compact", name: gettext_noop("Compact"), min_size: %{w: 8, h: 4}}
         ],
         settings_schema: [
-          %{key: "limit", type: :number, label: "Events to show", default: "5"},
-          %{key: "show_location", type: :boolean, label: "Show location", default: true}
+          %{key: "limit", type: :number, label: gettext_noop("Events to show"), default: "5"},
+          %{
+            key: "show_location",
+            type: :boolean,
+            label: gettext_noop("Show location"),
+            default: true
+          }
         ]
       },
       %{
         key: "calendar.today",
-        name: "Today's agenda",
-        description: "Your schedule for today — all-day events first, then by time.",
+        name: gettext_noop("Today's agenda"),
+        description:
+          gettext_noop("Your schedule for today — all-day events first, then by time."),
         icon: "hero-list-bullet",
         module_key: module_key(),
         component: PhoenixKitCalendar.Web.TodayAgendaWidget,
-        category: "Calendar",
+        category: gettext_noop("Calendar"),
         default_size: %{w: 12, h: 8},
         min_size: %{w: 8, h: 4},
         refresh_interval: 60_000,
         views: [
-          %{key: "detailed", name: "Detailed", min_size: %{w: 8, h: 6}},
-          %{key: "compact", name: "Compact", min_size: %{w: 8, h: 4}}
+          %{key: "detailed", name: gettext_noop("Detailed"), min_size: %{w: 8, h: 6}},
+          %{key: "compact", name: gettext_noop("Compact"), min_size: %{w: 8, h: 4}}
         ],
         settings_schema: [
-          %{key: "show_location", type: :boolean, label: "Show location", default: true}
+          %{
+            key: "show_location",
+            type: :boolean,
+            label: gettext_noop("Show location"),
+            default: true
+          }
         ]
       },
       %{
         key: "calendar.mini_month",
-        name: "Mini month",
-        description: "A compact month grid with a dot on the days you have events.",
+        name: gettext_noop("Mini month"),
+        description: gettext_noop("A compact month grid with a dot on the days you have events."),
         icon: "hero-calendar",
         module_key: module_key(),
         component: PhoenixKitCalendar.Web.MiniMonthWidget,
-        category: "Calendar",
+        category: gettext_noop("Calendar"),
         default_size: %{w: 12, h: 12},
         min_size: %{w: 8, h: 8},
         refresh_interval: 300_000,

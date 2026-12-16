@@ -28,11 +28,13 @@ defmodule PhoenixKitCalendar.Participants do
   """
 
   import Ecto.Query
-  use Gettext, backend: PhoenixKitWeb.Gettext
+  use Gettext, backend: PhoenixKitCalendar.Gettext
 
   alias PhoenixKit.RepoHelper
+  alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Permissions
+  alias PhoenixKit.Utils.RecipientLocale
   alias PhoenixKitCalendar.Events
   alias PhoenixKitCalendar.Schemas.Event
   alias PhoenixKitCalendar.Schemas.Participant
@@ -250,14 +252,21 @@ defmodule PhoenixKitCalendar.Participants do
         # event (title and all) on their OWN calendar via live visibility, so
         # a title-free notification leaks nothing yet still points them there.
         metadata: %{
-          "notification_text" => notification_text()
+          "notification_text" => notification_text(target)
         }
       )
     end
   end
 
-  defp notification_text do
-    gettext("You were added to an event — it's now on your calendar")
+  # Core shows `notification_text` as stored, so it is worded in the READER's
+  # language (their saved preference, else the site's content language), not
+  # the language of whoever added them.
+  defp notification_text(recipient_uuid) do
+    recipient = Auth.get_user(recipient_uuid)
+
+    RecipientLocale.in_locale(RecipientLocale.for_rendering(recipient), fn ->
+      gettext("You were added to an event — it's now on your calendar")
+    end)
   end
 
   defp normalize_entries(entries) do

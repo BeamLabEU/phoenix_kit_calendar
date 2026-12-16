@@ -11,9 +11,10 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
   state rather than crashing the host dashboard.
   """
   use Phoenix.LiveComponent
-  use Gettext, backend: PhoenixKitWeb.Gettext
+  use Gettext, backend: PhoenixKitCalendar.Gettext
 
   alias PhoenixKitCalendar.Schemas.Event
+  alias PhoenixKitCalendar.Web.Texts
   alias PhoenixKitCalendar.Web.WidgetSupport
   alias PhoenixKitWeb.Components.Core.EmptyState
   alias PhoenixKitWeb.CSP
@@ -48,8 +49,8 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
     <div class="card h-full overflow-hidden bg-base-100 flex flex-col">
       <div class="card-body flex h-full min-h-0 flex-col gap-2 p-3">
         <div class="flex items-baseline justify-between shrink-0">
-          <span class="text-sm font-semibold">{Calendar.strftime(@today, "%A")}</span>
-          <span class="text-xs text-base-content/60">{Calendar.strftime(@today, "%b %-d")}</span>
+          <span class="text-sm font-semibold">{Texts.weekday_name(@today)}</span>
+          <span class="text-xs text-base-content/60">{Texts.short_date(@today)}</span>
         </div>
 
         <%= if @events == [] do %>

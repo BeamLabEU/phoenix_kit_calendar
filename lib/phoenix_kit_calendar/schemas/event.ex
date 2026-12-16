@@ -13,6 +13,10 @@ defmodule PhoenixKitCalendar.Schemas.Event do
     all-day event on July 10 stores `starts_on: 2026-07-10,
     ends_on: 2026-07-11`.
 
+  The changeset's own messages are worded in the viewer's language through
+  `PhoenixKitCalendar.Gettext` when the changeset is built; core's form
+  inputs pass a message that has no entry in its own catalogue through as is.
+
   The changeset nils out the inactive pair when `all_day` flips, so form
   toggling never trips the DB CHECK (`calendar_event_time_shape`).
 
@@ -27,6 +31,7 @@ defmodule PhoenixKitCalendar.Schemas.Event do
 
   use Ecto.Schema
   use PhoenixKit.SchemaPrefix
+  use Gettext, backend: PhoenixKitCalendar.Gettext
   import Ecto.Changeset
 
   @statuses ~w(active cancelled)
@@ -97,7 +102,7 @@ defmodule PhoenixKitCalendar.Schemas.Event do
     |> validate_time_shape()
     |> check_constraint(:all_day,
       name: :calendar_event_time_shape,
-      message: "event times don't match the all-day flag"
+      message: gettext("event times don't match the all-day flag")
     )
     |> check_constraint(:status, name: :calendar_event_status)
   end
@@ -111,7 +116,7 @@ defmodule PhoenixKitCalendar.Schemas.Event do
       |> put_change(:starts_at, nil)
       |> put_change(:ends_at, nil)
       |> validate_required([:starts_on, :ends_on],
-        message: "is required for all-day events"
+        message: gettext("is required for all-day events")
       )
       |> validate_end_after_start(:starts_on, :ends_on, &Date.compare/2)
     else
@@ -119,7 +124,7 @@ defmodule PhoenixKitCalendar.Schemas.Event do
       |> put_change(:starts_on, nil)
       |> put_change(:ends_on, nil)
       |> validate_required([:starts_at, :ends_at],
-        message: "is required for timed events"
+        message: gettext("is required for timed events")
       )
       |> validate_end_after_start(:starts_at, :ends_at, &DateTime.compare/2)
     end
@@ -130,7 +135,7 @@ defmodule PhoenixKitCalendar.Schemas.Event do
     end_value = get_field(changeset, end_field)
 
     if start_value && end_value && compare.(end_value, start_value) != :gt do
-      add_error(changeset, end_field, "must be after the start")
+      add_error(changeset, end_field, gettext("must be after the start"))
     else
       changeset
     end

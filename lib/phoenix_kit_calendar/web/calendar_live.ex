@@ -51,6 +51,10 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
   shifted to the exclusive storage form at this boundary.
   """
   use PhoenixKitWeb, :live_view
+  # Core's `:live_view` macro points `gettext/1` at core's backend; this
+  # statement re-points it at the module's own catalogue (the later `use`
+  # wins, so every call below is extracted into and looked up in ours).
+  use Gettext, backend: PhoenixKitCalendar.Gettext
 
   require Logger
   import Ecto.Query, only: [from: 2]
@@ -68,6 +72,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
   alias PhoenixKitCalendar.Paths
   alias PhoenixKitCalendar.Schemas.Event
   alias PhoenixKitCalendar.Sources
+  alias PhoenixKitCalendar.Web.Texts
   alias PhoenixLiveCalendar.Utils.DateHelpers
 
   # Deterministic per-person palette for multi-calendar views. Complete
@@ -136,6 +141,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
     socket =
       socket
       |> assign(:page_title, gettext("Calendar"))
+      |> assign(:calendar_translations, Texts.calendar_translations())
       |> assign(:own_uuid, own_uuid)
       |> assign(:site_tz, site_tz)
       |> assign(:viewer_tz, viewer_tz)
@@ -1407,9 +1413,30 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
         end
 
       true ->
-        gettext("Viewing %{count} calendars",
-          count: MapSet.size(selected)
-        )
+        count = MapSet.size(selected)
+        ngettext("Viewing %{count} calendar", "Viewing %{count} calendars", count)
+    end
+  end
+
+  # Whose clock the form times are shown in. Two whole sentences rather than
+  # one with a swapped "their/your timezone": most languages inflect the word.
+  # Takes its values rather than `assigns`, so the template names the assigns
+  # it reads and LiveView re-renders the sentence only when one of them changes.
+  defp tz_notice(name, owner_tz, viewer_tz, owner_frame?) do
+    if owner_frame? do
+      gettext(
+        "%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in their timezone.",
+        name: name,
+        owner_tz: owner_tz,
+        viewer_tz: viewer_tz
+      )
+    else
+      gettext(
+        "%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in your timezone.",
+        name: name,
+        owner_tz: owner_tz,
+        viewer_tz: viewer_tz
+      )
     end
   end
 
@@ -1540,6 +1567,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
             id="pk-calendar"
             events={@calendar_events}
             views={[:month]}
+            translations={@calendar_translations}
             date={@today}
             today={@today}
             on_date_select={fn date -> send(self(), {:calendar_date_click, date}) end}
@@ -1662,8 +1690,8 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
                 class="alert alert-warning py-2 text-sm"
               >
                 <.icon name="hero-exclamation-triangle" class="w-4 h-4" />
-                {gettext("%{name} isn't shown in your current view — the event will be created but won't appear here.",
-                  name: owner_label(@people, @own_uuid, @new_event_owner)
+                {gettext(
+                  "This calendar isn't shown in your current view — the event will be created but won't appear here."
                 )}
               </div>
             </div>
@@ -1718,20 +1746,15 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
               <div :if={@owner_tz_differs?} class="alert alert-info py-2 text-sm flex-wrap gap-2">
                 <.icon name="hero-clock" class="w-4 h-4 shrink-0" />
                 <span>
-                  {gettext("%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in %{frame}.",
-                    name:
-                      owner_label(
-                        @people,
-                        @own_uuid,
-                        (@editing_event && @editing_event.owner_uuid) || @new_event_owner
-                      ),
-                    owner_tz: tz_label(@modal_owner_tz),
-                    viewer_tz: tz_label(@viewer_tz),
-                    frame:
-                      if(@enter_in_owner_tz?,
-                        do: gettext("their timezone"),
-                        else: gettext("your timezone")
-                      )
+                  {tz_notice(
+                    owner_label(
+                      @people,
+                      @own_uuid,
+                      (@editing_event && @editing_event.owner_uuid) || @new_event_owner
+                    ),
+                    tz_label(@modal_owner_tz),
+                    tz_label(@viewer_tz),
+                    @enter_in_owner_tz?
                   )}
                 </span>
                 <.checkbox
@@ -1761,6 +1784,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
                   search_event="location_search"
                   results_event="calendar_location_results"
                   searching_label={gettext("Searching…")}
+                  no_matches_label={gettext("No matches")}
                   more_label={gettext("Load more")}
                   loading_more_label={gettext("Loading…")}
                   data-search-on-focus
@@ -1877,6 +1901,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
               staged_event="calendar_participant_staged"
               placeholder={gettext("Add participants…")}
               searching_label={gettext("Searching…")}
+              no_matches_label={gettext("No matches")}
               add_prefix_label={gettext("Add")}
               add_suffix_label={
                 gettext("as text (won't see this event)")
@@ -1985,7 +2010,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
             :if={@can_edit_event? and not is_nil(@editing_event)}
             type="button"
             phx-click="delete_event"
-            phx-disable-with={gettext("Deleting...")}
+            phx-disable-with={gettext("Deleting…")}
             data-confirm={gettext("Delete this event?")}
             class="btn btn-error btn-outline mr-auto"
           >
@@ -1999,7 +2024,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
             type="submit"
             form="calendar-event-form"
             class="btn btn-primary"
-            phx-disable-with={gettext("Saving...")}
+            phx-disable-with={gettext("Saving…")}
           >
             {gettext("Save")}
           </button>
@@ -2090,9 +2115,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
               empty?={Map.get(@window_counts, person.uuid, 0) == 0}
             />
             <li :if={@overflow > 0} class="py-2 text-center text-xs text-base-content/50">
-              {gettext("%{count} more — refine your search",
-                count: @overflow
-              )}
+              {gettext("%{count} more — refine your search", count: @overflow)}
             </li>
             <li
               :if={@visible == [] and @people_query != ""}

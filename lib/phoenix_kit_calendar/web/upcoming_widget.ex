@@ -13,9 +13,10 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
   dashboard.
   """
   use Phoenix.LiveComponent
-  use Gettext, backend: PhoenixKitWeb.Gettext
+  use Gettext, backend: PhoenixKitCalendar.Gettext
 
   alias PhoenixKitCalendar.Schemas.Event
+  alias PhoenixKitCalendar.Web.Texts
   alias PhoenixKitCalendar.Web.WidgetSupport
   alias PhoenixKitWeb.Components.Core.EmptyState
   alias PhoenixKitWeb.CSP
@@ -145,15 +146,15 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
     last_day = Date.add(event.ends_on, -1)
 
     if Date.compare(event.starts_on, last_day) == :eq do
-      Calendar.strftime(event.starts_on, "%b %d")
+      Texts.short_date(event.starts_on)
     else
-      "#{Calendar.strftime(event.starts_on, "%b %d")} – #{Calendar.strftime(last_day, "%b %d")}"
+      "#{Texts.short_date(event.starts_on)} – #{Texts.short_date(last_day)}"
     end
   end
 
   defp when_label(%Event{} = event, tz) do
-    event.starts_at
-    |> PhoenixKit.Utils.Date.shift_to_offset(tz)
-    |> Calendar.strftime("%b %d, %H:%M")
+    local = PhoenixKit.Utils.Date.shift_to_offset(event.starts_at, tz)
+
+    Texts.date_time(Texts.short_date(DateTime.to_date(local)), Calendar.strftime(local, "%H:%M"))
   end
 end

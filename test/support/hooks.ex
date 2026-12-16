@@ -24,6 +24,14 @@ defmodule PhoenixKitCalendar.Test.Hooks do
   with the same nil-scope state production sees for logged-out users).
   """
   def on_mount(:assign_scope, _params, session, socket) do
+    # The locale the host's locale plug would set for the request: the
+    # process-wide one, which every module's backend reads. `LiveCase`'s
+    # `put_test_locale/2` puts it in the session.
+    case Map.get(session, "phoenix_kit_test_locale") do
+      nil -> :ok
+      locale -> Gettext.put_locale(locale)
+    end
+
     case Map.get(session, "phoenix_kit_test_scope") do
       nil ->
         {:cont, socket}

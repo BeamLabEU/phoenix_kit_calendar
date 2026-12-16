@@ -21,7 +21,7 @@ defmodule PhoenixKitCalendar.MixProject do
       package: package(),
 
       # Dialyzer
-      dialyzer: [plt_add_apps: [:phoenix_kit]],
+      dialyzer: [plt_add_apps: [:phoenix_kit], ignore_warnings: ".dialyzer_ignore.exs"],
 
       # Docs
       name: "PhoenixKitCalendar",
@@ -32,7 +32,7 @@ defmodule PhoenixKitCalendar.MixProject do
 
   def application do
     [
-      extra_applications: [:logger, :phoenix_kit]
+      extra_applications: [:logger, :gettext, :phoenix_kit]
     ]
   end
 
@@ -47,6 +47,9 @@ defmodule PhoenixKitCalendar.MixProject do
       "quality.ci": ["format --check-formatted", "credo --strict", "dialyzer"],
       precommit: [
         "compile --force --warnings-as-errors",
+        # Extraction forces a second compile; a fresh VM keeps the redacted
+        # structs from compiling against an already consolidated Inspect.
+        "cmd mix gettext.extract --check-up-to-date",
         "deps.unlock --check-unused",
         # Scan for retired Hex deps. Run via `cmd` so Hex bootstraps in a fresh
         # process — the hex.* archive tasks aren't resolvable via Mix.Task.run
@@ -100,6 +103,9 @@ defmodule PhoenixKitCalendar.MixProject do
       pk_dep(:phoenix_kit_locations, "~> 0.8", only: :test),
       pk_dep(:phoenix_kit_crm, "~> 0.18", only: :test),
 
+      # The module's own gettext backend (`PhoenixKitCalendar.Gettext`).
+      {:gettext, "~> 1.0"},
+
       # LiveView is needed for the admin page.
       {:phoenix_live_view, "~> 1.1"},
 
@@ -119,7 +125,7 @@ defmodule PhoenixKitCalendar.MixProject do
     [
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
-      files: ~w(lib .formatter.exs mix.exs README.md CHANGELOG.md LICENSE)
+      files: ~w(lib priv .formatter.exs mix.exs README.md CHANGELOG.md LICENSE)
     ]
   end
 
