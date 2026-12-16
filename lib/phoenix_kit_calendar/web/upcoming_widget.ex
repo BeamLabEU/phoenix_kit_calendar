@@ -155,6 +155,6 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
   defp when_label(%Event{} = event, tz) do
     local = PhoenixKit.Utils.Date.shift_to_offset(event.starts_at, tz)
 
-    "#{Texts.short_date(DateTime.to_date(local))}, #{Calendar.strftime(local, "%H:%M")}"
+    Texts.date_time(Texts.short_date(DateTime.to_date(local)), Calendar.strftime(local, "%H:%M"))
   end
 end

@@ -222,6 +222,49 @@ defmodule PhoenixKitCalendar.I18nTest do
       end
     end
 
+    # The mini month's heading is a pattern of its own, so a language can order
+    # month and year its way (zh: 2026年12月).
+    test "the month-and-year heading, for all 12 months" do
+      expected = %{
+        "en" => ~w(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec),
+        "ru" => @header["ru"],
+        "uk" => @header["uk"],
+        "pl" => @header["pl"],
+        "fr" => ~w(Janv. Févr. Mars Avr. Mai Juin Juil. Août Sept. Oct. Nov. Déc.)
+      }
+
+      for {locale, names} <- expected do
+        Gettext.put_locale(locale)
+
+        assert Enum.map(1..12, &Texts.month_heading(Date.new!(2026, &1, 1))) ==
+                 Enum.map(names, &"#{&1} 2026"),
+               locale
+      end
+
+      Gettext.put_locale("zh")
+
+      assert Enum.map(1..12, &Texts.month_heading(Date.new!(2026, &1, 1))) ==
+               Enum.map(1..12, &"2026年#{&1}月")
+    end
+
+    test "zh full month names read like the short ones, so the grid title is consistent" do
+      Gettext.put_locale("zh")
+      t = Texts.calendar_translations()
+      assert Enum.map(1..12, &t.month_names[&1]) == Enum.map(1..12, &"#{&1}月")
+      assert Enum.map(1..12, &t.month_names_short[&1]) == Enum.map(1..12, &"#{&1}月")
+    end
+
+    test "a date and a time are joined the language's way" do
+      for {locale, expected} <- [
+            {"en", "Dec 16, 09:00"},
+            {"ru", "16 дек., 09:00"},
+            {"zh", "12月16日 09:00"}
+          ] do
+        Gettext.put_locale(locale)
+        assert Texts.date_time(Texts.short_date(~D[2026-12-16]), "09:00") == expected, locale
+      end
+    end
+
     test "the weekday of a date" do
       Gettext.put_locale("et")
       assert Texts.weekday_name(~D[2026-12-16]) == "Kolmapäev"

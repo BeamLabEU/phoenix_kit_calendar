@@ -26,12 +26,7 @@ msgstr "%{name} è in %{owner_tz} — tu sei in %{viewer_tz}. Gli orari sono mos
 msgid "%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in your timezone."
 msgstr "%{name} è in %{owner_tz} — tu sei in %{viewer_tz}. Gli orari sono mostrati nel tuo fuso orario."
 
-#: lib/phoenix_kit_calendar/web/calendar_live.ex:1701
-#, elixir-autogen, elixir-format
-msgid "%{name} isn't shown in your current view — the event will be created but won't appear here."
-msgstr "%{name} non è visibile nella vista attuale — l'evento verrà creato, ma non comparirà qui."
-
-#: lib/phoenix_kit_calendar/web/texts.ex:150
+#: lib/phoenix_kit_calendar/web/texts.ex:167
 #, elixir-autogen, elixir-format
 msgid "+%{count} more"
 msgstr "+%{count} altri"
@@ -77,7 +72,7 @@ msgid "Adding…"
 msgstr "Aggiunta in corso…"
 
 #: lib/phoenix_kit_calendar/web/calendar_live.ex:1714
-#: lib/phoenix_kit_calendar/web/texts.ex:152
+#: lib/phoenix_kit_calendar/web/texts.ex:169
 #: lib/phoenix_kit_calendar/web/today_agenda_widget.ex:120
 #, elixir-autogen, elixir-format
 msgid "All day"
@@ -113,7 +108,7 @@ msgid "Calendar"
 msgstr "Calendario"
 
 #: lib/phoenix_kit_calendar/web/calendar_live.ex:1533
-#: lib/phoenix_kit_calendar/web/texts.ex:158
+#: lib/phoenix_kit_calendar/web/texts.ex:175
 #, elixir-autogen, elixir-format
 msgid "Calendars"
 msgstr "Calendari"
@@ -234,7 +229,7 @@ msgstr "Tutti"
 msgid "From %{source} — shown here, managed there."
 msgstr "Da %{source} — mostrato qui, gestito lì."
 
-#: lib/phoenix_kit_calendar/web/texts.ex:157
+#: lib/phoenix_kit_calendar/web/texts.ex:174
 #, elixir-autogen, elixir-format
 msgid "Go to today"
 msgstr "Vai a oggi"
@@ -290,7 +285,7 @@ msgstr "Caricamento…"
 #: lib/phoenix_kit_calendar/web/calendar_live.ex:1796
 #, elixir-autogen, elixir-format
 msgid "Location"
-msgstr "Posizione"
+msgstr "Luogo"
 
 #: lib/phoenix_kit_calendar/web/calendar_live.ex:1452
 #: lib/phoenix_kit_calendar/web/calendar_live.ex:1459
@@ -303,9 +298,9 @@ msgstr "Io"
 #: lib/phoenix_kit_calendar.ex:266
 #, elixir-autogen, elixir-format
 msgid "Mini month"
-msgstr "Mini calendario"
+msgstr "Minicalendario"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:149
+#: lib/phoenix_kit_calendar/web/texts.ex:166
 #, elixir-autogen, elixir-format
 msgid "Month"
 msgstr "Mese"
@@ -321,12 +316,12 @@ msgstr "Il mio calendario"
 msgid "New event"
 msgstr "Nuovo evento"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:154
+#: lib/phoenix_kit_calendar/web/texts.ex:171
 #, elixir-autogen, elixir-format
 msgid "Next"
 msgstr "Avanti"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:156
+#: lib/phoenix_kit_calendar/web/texts.ex:173
 #, elixir-autogen, elixir-format
 msgid "Next month"
 msgstr "Mese successivo"
@@ -336,7 +331,7 @@ msgstr "Mese successivo"
 msgid "No calendar access — history only"
 msgstr "Nessun accesso al calendario — solo cronologia"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:151
+#: lib/phoenix_kit_calendar/web/texts.ex:168
 #, elixir-autogen, elixir-format
 msgid "No events"
 msgstr "Nessun evento"
@@ -355,14 +350,14 @@ msgstr "Nessuna persona corrisponde"
 #: lib/phoenix_kit_calendar/web/upcoming_widget.ex:86
 #, elixir-autogen, elixir-format
 msgid "No upcoming events"
-msgstr "Nessun evento in arrivo"
+msgstr "Nessun evento in programma"
 
 #: lib/phoenix_kit_calendar/web/today_agenda_widget.ex:59
 #, elixir-autogen, elixir-format
 msgid "Nothing scheduled today"
 msgstr "Niente in programma oggi"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:159
+#: lib/phoenix_kit_calendar/web/texts.ex:176
 #, elixir-autogen, elixir-format
 msgid "Ongoing"
 msgstr "In corso"
@@ -398,12 +393,12 @@ msgstr "Rosa"
 msgid "Preview:"
 msgstr "Anteprima:"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:153
+#: lib/phoenix_kit_calendar/web/texts.ex:170
 #, elixir-autogen, elixir-format
 msgid "Previous"
 msgstr "Precedente"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:155
+#: lib/phoenix_kit_calendar/web/texts.ex:172
 #, elixir-autogen, elixir-format
 msgid "Previous month"
 msgstr "Mese precedente"
@@ -458,7 +453,7 @@ msgstr "Ricerca in corso…"
 #: lib/phoenix_kit_calendar.ex:259
 #, elixir-autogen, elixir-format
 msgid "Show location"
-msgstr "Mostra posizione"
+msgstr "Mostra luogo"
 
 #: lib/phoenix_kit_calendar/web/calendar_live.ex:2157
 #, elixir-autogen, elixir-format
@@ -505,12 +500,17 @@ msgstr "Verde acqua"
 msgid "The event was saved, but its participants could not be — please reopen it and try again"
 msgstr "L'evento è stato salvato, ma i partecipanti no — riaprilo e riprova"
 
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1701
+#, elixir-autogen, elixir-format
+msgid "This calendar isn't shown in your current view — the event will be created but won't appear here."
+msgstr "Questo calendario non è visibile nella vista attuale — l'evento verrà creato, ma non comparirà qui."
+
 #: lib/phoenix_kit_calendar/web/calendar_live.ex:1709
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr "Titolo"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:148
+#: lib/phoenix_kit_calendar/web/texts.ex:165
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "Oggi"
@@ -575,7 +575,7 @@ msgstr "Non hai il permesso di modificare questo calendario"
 #: lib/phoenix_kit_calendar/participants.ex:268
 #, elixir-autogen, elixir-format
 msgid "You were added to an event — it's now on your calendar"
-msgstr "Sei stato aggiunto a un evento — ora è nel tuo calendario"
+msgstr "Sei tra i partecipanti di un evento — ora è nel tuo calendario"
 
 #: lib/phoenix_kit_calendar.ex:216
 #, elixir-autogen, elixir-format
@@ -595,17 +595,33 @@ msgstr "come testo (non vedrà questo evento)"
 #: lib/phoenix_kit_calendar/web/calendar_live.ex:2169
 #, elixir-autogen, elixir-format
 msgid "empty"
-msgstr "vuota"
+msgstr "vuoto"
 
 #: lib/phoenix_kit_calendar/schemas/event.ex:105
 #, elixir-autogen, elixir-format
 msgid "event times don't match the all-day flag"
 msgstr "gli orari dell'evento non corrispondono all'opzione «tutto il giorno»"
 
+#: lib/phoenix_kit_calendar/schemas/participant.ex:76
+#, elixir-autogen, elixir-format
+msgid "free-text participants take no target"
+msgstr "i partecipanti in testo libero non hanno una destinazione"
+
+#: lib/phoenix_kit_calendar/schemas/participant.ex:59
+#: lib/phoenix_kit_calendar/schemas/participant.ex:63
+#, elixir-autogen, elixir-format
+msgid "is already a participant"
+msgstr "è già un partecipante"
+
 #: lib/phoenix_kit_calendar/schemas/event.ex:119
 #, elixir-autogen, elixir-format
 msgid "is required for all-day events"
 msgstr "è obbligatorio per gli eventi di tutto il giorno"
+
+#: lib/phoenix_kit_calendar/schemas/participant.ex:79
+#, elixir-autogen, elixir-format
+msgid "is required for this participant kind"
+msgstr "è obbligatorio per questo tipo di partecipante"
 
 #: lib/phoenix_kit_calendar/schemas/event.ex:127
 #, elixir-autogen, elixir-format
@@ -622,217 +638,229 @@ msgstr "deve essere successivo all'inizio"
 msgid "won't see this event"
 msgstr "non vedrà questo evento"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:115
+#: lib/phoenix_kit_calendar/web/texts.ex:56
+#, elixir-autogen, elixir-format
+msgctxt "date and time"
+msgid "%{date}, %{time}"
+msgstr "%{date}, %{time}"
+
+#: lib/phoenix_kit_calendar/web/texts.ex:64
+#, elixir-autogen, elixir-format
+msgctxt "month and year heading"
+msgid "%{month} %{year}"
+msgstr "%{month} %{year}"
+
+#: lib/phoenix_kit_calendar/web/texts.ex:132
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "April"
 msgstr "Aprile"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:119
+#: lib/phoenix_kit_calendar/web/texts.ex:136
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "August"
 msgstr "Agosto"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:123
+#: lib/phoenix_kit_calendar/web/texts.ex:140
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "December"
 msgstr "Dicembre"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:113
+#: lib/phoenix_kit_calendar/web/texts.ex:130
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "February"
 msgstr "Febbraio"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:112
+#: lib/phoenix_kit_calendar/web/texts.ex:129
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "January"
 msgstr "Gennaio"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:118
+#: lib/phoenix_kit_calendar/web/texts.ex:135
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "July"
 msgstr "Luglio"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:117
+#: lib/phoenix_kit_calendar/web/texts.ex:134
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "June"
 msgstr "Giugno"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:114
+#: lib/phoenix_kit_calendar/web/texts.ex:131
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "March"
 msgstr "Marzo"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:116
+#: lib/phoenix_kit_calendar/web/texts.ex:133
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "May"
 msgstr "Maggio"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:122
+#: lib/phoenix_kit_calendar/web/texts.ex:139
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "November"
 msgstr "Novembre"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:121
+#: lib/phoenix_kit_calendar/web/texts.ex:138
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "October"
 msgstr "Ottobre"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:120
+#: lib/phoenix_kit_calendar/web/texts.ex:137
 #, elixir-autogen, elixir-format
 msgctxt "month name"
 msgid "September"
 msgstr "Settembre"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:60
+#: lib/phoenix_kit_calendar/web/texts.ex:77
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Apr"
 msgstr "apr"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:64
+#: lib/phoenix_kit_calendar/web/texts.ex:81
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Aug"
 msgstr "ago"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:68
+#: lib/phoenix_kit_calendar/web/texts.ex:85
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Dec"
 msgstr "dic"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:58
+#: lib/phoenix_kit_calendar/web/texts.ex:75
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Feb"
 msgstr "feb"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:57
+#: lib/phoenix_kit_calendar/web/texts.ex:74
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Jan"
 msgstr "gen"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:63
+#: lib/phoenix_kit_calendar/web/texts.ex:80
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Jul"
 msgstr "lug"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:62
+#: lib/phoenix_kit_calendar/web/texts.ex:79
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Jun"
 msgstr "giu"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:59
+#: lib/phoenix_kit_calendar/web/texts.ex:76
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Mar"
 msgstr "mar"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:61
+#: lib/phoenix_kit_calendar/web/texts.ex:78
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "May"
 msgstr "mag"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:67
+#: lib/phoenix_kit_calendar/web/texts.ex:84
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Nov"
 msgstr "nov"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:66
+#: lib/phoenix_kit_calendar/web/texts.ex:83
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Oct"
 msgstr "ott"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:65
+#: lib/phoenix_kit_calendar/web/texts.ex:82
 #, elixir-autogen, elixir-format
 msgctxt "month name in a date, short"
 msgid "Sep"
 msgstr "set"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:132
+#: lib/phoenix_kit_calendar/web/texts.ex:149
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Apr"
 msgstr "Apr"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:136
+#: lib/phoenix_kit_calendar/web/texts.ex:153
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Aug"
 msgstr "Ago"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:140
+#: lib/phoenix_kit_calendar/web/texts.ex:157
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Dec"
 msgstr "Dic"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:130
+#: lib/phoenix_kit_calendar/web/texts.ex:147
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Feb"
 msgstr "Feb"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:129
+#: lib/phoenix_kit_calendar/web/texts.ex:146
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Jan"
 msgstr "Gen"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:135
+#: lib/phoenix_kit_calendar/web/texts.ex:152
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Jul"
 msgstr "Lug"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:134
+#: lib/phoenix_kit_calendar/web/texts.ex:151
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Jun"
 msgstr "Giu"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:131
+#: lib/phoenix_kit_calendar/web/texts.ex:148
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Mar"
 msgstr "Mar"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:133
+#: lib/phoenix_kit_calendar/web/texts.ex:150
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "May"
 msgstr "Mag"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:139
+#: lib/phoenix_kit_calendar/web/texts.ex:156
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Nov"
 msgstr "Nov"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:138
+#: lib/phoenix_kit_calendar/web/texts.ex:155
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Oct"
 msgstr "Ott"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:137
+#: lib/phoenix_kit_calendar/web/texts.ex:154
 #, elixir-autogen, elixir-format
 msgctxt "month name, short"
 msgid "Sep"
@@ -844,144 +872,128 @@ msgctxt "short date: month and day"
 msgid "%{month} %{day}"
 msgstr "%{day} %{month}"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:92
+#: lib/phoenix_kit_calendar/web/texts.ex:109
 #, elixir-autogen, elixir-format
 msgctxt "weekday name"
 msgid "Friday"
 msgstr "Venerdì"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:88
+#: lib/phoenix_kit_calendar/web/texts.ex:105
 #, elixir-autogen, elixir-format
 msgctxt "weekday name"
 msgid "Monday"
 msgstr "Lunedì"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:93
+#: lib/phoenix_kit_calendar/web/texts.ex:110
 #, elixir-autogen, elixir-format
 msgctxt "weekday name"
 msgid "Saturday"
 msgstr "Sabato"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:94
+#: lib/phoenix_kit_calendar/web/texts.ex:111
 #, elixir-autogen, elixir-format
 msgctxt "weekday name"
 msgid "Sunday"
 msgstr "Domenica"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:91
+#: lib/phoenix_kit_calendar/web/texts.ex:108
 #, elixir-autogen, elixir-format
 msgctxt "weekday name"
 msgid "Thursday"
 msgstr "Giovedì"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:89
+#: lib/phoenix_kit_calendar/web/texts.ex:106
 #, elixir-autogen, elixir-format
 msgctxt "weekday name"
 msgid "Tuesday"
 msgstr "Martedì"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:90
+#: lib/phoenix_kit_calendar/web/texts.ex:107
 #, elixir-autogen, elixir-format
 msgctxt "weekday name"
 msgid "Wednesday"
 msgstr "Mercoledì"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:80
+#: lib/phoenix_kit_calendar/web/texts.ex:97
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, narrow: Friday"
 msgid "F"
 msgstr "V"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:76
+#: lib/phoenix_kit_calendar/web/texts.ex:93
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, narrow: Monday"
 msgid "M"
 msgstr "L"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:81
+#: lib/phoenix_kit_calendar/web/texts.ex:98
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, narrow: Saturday"
 msgid "S"
 msgstr "S"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:82
+#: lib/phoenix_kit_calendar/web/texts.ex:99
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, narrow: Sunday"
 msgid "S"
 msgstr "D"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:79
+#: lib/phoenix_kit_calendar/web/texts.ex:96
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, narrow: Thursday"
 msgid "T"
 msgstr "G"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:77
+#: lib/phoenix_kit_calendar/web/texts.ex:94
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, narrow: Tuesday"
 msgid "T"
 msgstr "M"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:78
+#: lib/phoenix_kit_calendar/web/texts.ex:95
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, narrow: Wednesday"
 msgid "W"
 msgstr "M"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:104
+#: lib/phoenix_kit_calendar/web/texts.ex:121
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, short"
 msgid "Fri"
 msgstr "ven"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:100
+#: lib/phoenix_kit_calendar/web/texts.ex:117
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, short"
 msgid "Mon"
 msgstr "lun"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:105
+#: lib/phoenix_kit_calendar/web/texts.ex:122
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, short"
 msgid "Sat"
 msgstr "sab"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:106
+#: lib/phoenix_kit_calendar/web/texts.ex:123
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, short"
 msgid "Sun"
 msgstr "dom"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:103
+#: lib/phoenix_kit_calendar/web/texts.ex:120
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, short"
 msgid "Thu"
 msgstr "gio"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:101
+#: lib/phoenix_kit_calendar/web/texts.ex:118
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, short"
 msgid "Tue"
 msgstr "mar"
 
-#: lib/phoenix_kit_calendar/web/texts.ex:102
+#: lib/phoenix_kit_calendar/web/texts.ex:119
 #, elixir-autogen, elixir-format
 msgctxt "weekday name, short"
 msgid "Wed"
 msgstr "mer"
-
-#: lib/phoenix_kit_calendar/schemas/participant.ex:76
-#, elixir-autogen, elixir-format
-msgid "free-text participants take no target"
-msgstr "i partecipanti in testo libero non hanno una destinazione"
-
-#: lib/phoenix_kit_calendar/schemas/participant.ex:59
-#: lib/phoenix_kit_calendar/schemas/participant.ex:63
-#, elixir-autogen, elixir-format
-msgid "is already a participant"
-msgstr "è già un partecipante"
-
-#: lib/phoenix_kit_calendar/schemas/participant.ex:79
-#, elixir-autogen, elixir-format
-msgid "is required for this participant kind"
-msgstr "è obbligatorio per questo tipo di partecipante"

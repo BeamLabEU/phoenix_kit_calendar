@@ -56,7 +56,13 @@ defmodule PhoenixKitCalendar.Web.MiniMonthWidget do
     ~H"""
     <div class="card h-full overflow-hidden bg-base-100 flex flex-col">
       <div class="card-body p-3 flex items-center justify-center overflow-auto">
+        <%!-- The heading is ours (not the lib's `{month} {year}`), so a language
+             can order it its own way (zh: 2026年12月). --%>
+        <div class="cal-mini-heading text-center text-sm font-medium mb-1 w-full max-w-xs">
+          {Texts.month_heading(@today)}
+        </div>
         <MiniCalendar.mini_calendar
+          show_header={false}
           date={@today}
           today={@today}
           events_by_date={@events_by_date}

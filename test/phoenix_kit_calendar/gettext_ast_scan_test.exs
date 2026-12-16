@@ -25,15 +25,13 @@ defmodule PhoenixKitCalendar.GettextAstScanTest do
   @lib Path.expand("../../lib", __DIR__)
 
   # Keys whose value is shown to a person (keyword/map pairs in code).
-  @text_keys ~w(label description name title placeholder message text category hint
-                tooltip subtitle empty_text)a
+  @text_keys ~w(label sublabel description name title page_title placeholder prompt message
+                text category hint tooltip subtitle empty_text)a
 
-  # Variables that carry text a person reads.
-  @text_vars ~w(flash label message msg notice title text description)a
-
-  # Template attributes whose value is shown to a person.
-  @attr_names ~w(label title aria-label placeholder alt data-tip phx-disable-with
-                 data-confirm tooltip description text)
+  # Template attributes whose value is shown to a person (`options` carries
+  # `{"Label", value}` pairs).
+  @attr_names ~w(label sublabel title page_title aria-label placeholder prompt alt data-tip
+                 phx-disable-with data-confirm tooltip description text options)
   @attr_suffixes ["_label"]
 
   @gettext_calls ~w(gettext dgettext pgettext dpgettext ngettext dngettext npgettext
@@ -123,6 +121,70 @@ defmodule PhoenixKitCalendar.GettextAstScanTest do
              end|)
     end
 
+    test "a def returning a bare capitalised literal" do
+      assert [_] = scan(~S|def module_name, do: "Calendar"|)
+      assert [_] = scan(~S|defp source_label(:users), do: "Users"|)
+      assert [_] = scan(~S|def f(x) when is_atom(x) do
+               "Open now"
+             end|)
+    end
+
+    test "a {\"Label\", value} option tuple, in code and in options=" do
+      assert [_] = scan(~S|def f, do: [{"Open now", "open"}, {gettext("Closed"), "closed"}]|)
+
+      assert [_] = scan(~S|~H"""
+             <.select options={[{"Open now", "open"}]} />
+             """|)
+    end
+
+    test "assign of a page title" do
+      assert [_] = scan(~S|def f(s), do: assign(s, :page_title, "Calendar view")|)
+      assert [_] = scan(~S[def f(s), do: s |> assign(:page_title, "Calendar view")])
+      assert [_] = scan(~S|def f(s), do: assign(s, page_title: "Calendar view")|)
+    end
+
+    test "a fallback after ||" do
+      assert [_] = scan(~S[def f(x), do: %{label: x.name || "Unknown person"}])
+    end
+
+    test "an {:error, text} result" do
+      assert [_] = scan(~S|def f, do: {:error, "Could not save"}|)
+    end
+
+    test "add_error/3 and add_error/4, also piped" do
+      assert [_] = scan(~S|def f(c), do: add_error(c, :title, "can't be that")|)
+      assert [_] = scan(~S[def f(c), do: c |> add_error(:title, "can't be that")])
+      assert [_] = scan(~S|def f(c), do: add_error(c, :title, "can't be that", kind: 1)|)
+    end
+
+    test "a flash bound to a variable of any name" do
+      assert [_] = scan(~S|def f(s) do
+               reason = "Could not save"
+               put_flash(s, :error, reason)
+             end|)
+    end
+
+    test "prompt= and page_title= and sublabel=" do
+      for attr <- ~w(prompt page_title sublabel) do
+        template = ~S'''
+        ~H"""
+        <.thing ATTR="Choose one" />
+        """
+        '''
+
+        assert [_] = scan(String.replace(template, "ATTR", attr)), attr
+      end
+    end
+
+    test "a sublabel: key" do
+      assert [_] = scan(~S|def f, do: %{sublabel: "Staff member"}|)
+    end
+
+    test "a lowercase single word under a text key" do
+      assert [_] = scan(~S|def f, do: %{label: "empty"}|)
+      assert [_] = scan(~S|def f, do: [name: "owner"]|)
+    end
+
     test "a string built with <> or an interpolation" do
       assert [_] = scan(~S|def f(n), do: %{label: "Hello " <> n}|)
       assert [_] = scan(~S|def f(n), do: %{label: "Hello #{n}"}|)
@@ -152,6 +214,12 @@ defmodule PhoenixKitCalendar.GettextAstScanTest do
                <span class={if @x, do: "text-error", else: "text-success"}>{@n}</span>
              </div>
              """|)
+    end
+
+    test "identifiers under text keys and lowercase phrases in a def" do
+      assert [] = scan(~S|def f, do: %{name: "calendar_events", label: gettext("Open")}|)
+      assert [] = scan(~S|def table, do: "phoenix_kit_calendar"|)
+      assert [] = scan(~S|defp color(:a), do: "bg-primary text-primary-content"|)
     end
 
     test "arguments of other calls" do
@@ -200,63 +268,101 @@ defmodule PhoenixKitCalendar.GettextAstScanTest do
 
     acc
     |> Enum.reverse()
+    |> Enum.uniq()
     |> Enum.reject(&(&1 in @allow))
   end
 
-  # Template: scan its body; code: the keys, flashes and assignments.
+  defp add(node, acc, texts), do: {node, Enum.reverse(texts) ++ acc}
+
+  # Template: scan its body; code: keys, flashes, returns and assignments.
   defp visit({:sigil_H, _, [{:<<>>, _, [body]}, _]} = node, acc) when is_binary(body),
-    do: {node, Enum.reverse(template_hits(body)) ++ acc}
+    do: add(node, acc, template_hits(body))
 
+  # label: "x", [name: "x"], %{sublabel: "x"} (a lowercase single word counts here)
   defp visit({key, value} = node, acc) when key in @text_keys,
-    do: {node, Enum.reverse(results(value)) ++ acc}
+    do: add(node, acc, results(value, :strict))
 
-  defp visit({:put_flash, _, [_, _, msg]} = node, acc),
-    do: {node, Enum.reverse(results(msg)) ++ acc}
+  defp visit({:error, value} = node, acc), do: add(node, acc, results(value))
+
+  # {"Label", value}
+  defp visit({text, _} = node, acc) when is_binary(text), do: add(node, acc, results(text))
+
+  defp visit({:put_flash, _, [_, _, msg]} = node, acc), do: add(node, acc, results(msg))
 
   defp visit({:|>, _, [_, {:put_flash, _, [_, msg]}]} = node, acc),
-    do: {node, Enum.reverse(results(msg)) ++ acc}
+    do: add(node, acc, results(msg))
 
-  defp visit({:=, _, [{var, _, ctx}, value]} = node, acc)
-       when var in @text_vars and is_atom(ctx),
-       do: {node, Enum.reverse(results(value)) ++ acc}
+  defp visit({:add_error, _, args} = node, acc) when is_list(args),
+    do: add(node, acc, Enum.flat_map(args, &results/1))
+
+  # assign(socket, :page_title, "x") and socket |> assign(:page_title, "x")
+  defp visit({:assign, _, [_, key, value]} = node, acc) when key in @text_keys,
+    do: add(node, acc, results(value, :strict))
+
+  defp visit({:assign, _, [key, value]} = node, acc) when key in @text_keys,
+    do: add(node, acc, results(value, :strict))
+
+  # def module_name, do: "Calendar"
+  defp visit({def, _, [_head, [do: body]]} = node, acc) when def in [:def, :defp],
+    do: add(node, acc, results(body, :capital))
+
+  # reason = "Could not save", then put_flash(socket, :error, reason)
+  defp visit({:=, _, [{var, _, ctx}, value]} = node, acc) when is_atom(var) and is_atom(ctx),
+    do: add(node, acc, results(value))
 
   defp visit(node, acc), do: {node, acc}
 
   # Literals in RESULT position of an expression: the value itself, the
-  # branches of if/unless/case/cond, `<>` operands and interpolated strings.
-  # Anything under another call (gettext included) is not text of ours.
-  defp results(text) when is_binary(text), do: if(wordy?(text), do: [text], else: [])
+  # branches of if/unless/case/cond, `<>` and `||` operands, interpolated
+  # strings and the label of a `{"Label", value}` pair. Anything under another
+  # call (gettext included) is not text of ours.
+  #
+  # `mode` says what counts as text: `:phrase` (words around a space, or a
+  # capitalised word), `:strict` (also a lowercase single word, for a value
+  # under a key that names text) or `:capital` (a capitalised word only, for a
+  # function's return value, where a lowercase one is an identifier or class).
+  defp results(ast, mode \\ :phrase)
 
-  defp results({:<<>>, _, parts}),
-    do:
-      Enum.flat_map(parts, fn
-        part when is_binary(part) -> results(part)
-        _ -> []
-      end)
+  defp results(text, mode) when is_binary(text), do: if(wordy?(text, mode), do: [text], else: [])
 
-  defp results({:<>, _, [a, b]}), do: results(a) ++ results(b)
+  defp results({:<<>>, _, parts}, mode),
+    do: Enum.flat_map(parts, fn part -> if is_binary(part), do: results(part, mode), else: [] end)
 
-  defp results({op, _, [_cond, branches]}) when op in [:if, :unless] and is_list(branches),
-    do: Enum.flat_map(branches, fn {_k, v} -> results(v) end)
+  defp results({op, _, [a, b]}, mode) when op in [:<>, :||],
+    do: results(a, mode) ++ results(b, mode)
 
-  defp results({:case, _, [_subject, [do: clauses]]}),
-    do: Enum.flat_map(clauses, fn {:->, _, [_, body]} -> results(body) end)
+  defp results({op, _, [_cond, branches]}, mode) when op in [:if, :unless] and is_list(branches),
+    do: Enum.flat_map(branches, fn {_k, v} -> results(v, mode) end)
 
-  defp results({:cond, _, [[do: clauses]]}),
-    do: Enum.flat_map(clauses, fn {:->, _, [_, body]} -> results(body) end)
+  defp results({:case, _, [_subject, [do: clauses]]}, mode),
+    do: Enum.flat_map(clauses, fn {:->, _, [_, body]} -> results(body, mode) end)
 
-  defp results({:__block__, _, exprs}) when exprs != [], do: results(List.last(exprs))
-  defp results({call, _, _}) when call in @gettext_calls, do: []
-  defp results(list) when is_list(list), do: Enum.flat_map(list, &results/1)
-  defp results({key, value}) when is_atom(key), do: results(value)
-  defp results({:%{}, _, pairs}), do: Enum.flat_map(pairs, &results/1)
-  defp results(_other), do: []
+  defp results({:cond, _, [[do: clauses]]}, mode),
+    do: Enum.flat_map(clauses, fn {:->, _, [_, body]} -> results(body, mode) end)
+
+  defp results({:__block__, _, exprs}, mode) when exprs != [], do: results(List.last(exprs), mode)
+  defp results({call, _, _}, _mode) when call in @gettext_calls, do: []
+  defp results(list, mode) when is_list(list), do: Enum.flat_map(list, &results(&1, mode))
+
+  defp results({label, value}, mode) when is_binary(label),
+    do: results(label, :phrase) ++ results(value, mode)
+
+  defp results({key, value}, mode) when is_atom(key), do: results(value, mode)
+  defp results({:%{}, _, pairs}, mode), do: Enum.flat_map(pairs, &results(&1, mode))
+  defp results(_other, _mode), do: []
 
   # Text a person reads: a phrase (words around a space) or a capitalised word.
   # An identifier (`text-white`, a table or constraint name, a format token) is
   # lower case with no space, so it never matches.
-  defp wordy?(text),
-    do: text =~ ~r/[[:alpha:]]{2,}[[:space:]]+[[:alpha:]]/u or text =~ ~r/\A\p{Lu}\p{L}+/u
+  defp wordy?(text, :phrase),
+    do: text =~ ~r/[[:alpha:]]{2,}[[:space:]]+[[:alpha:]]/u or capitalised?(text)
+
+  defp wordy?(text, :strict), do: wordy?(text, :phrase) or text =~ ~r/\A\p{L}{2,}\z/u
+  # A short capitalised phrase (up to four words, one sentence): "Calendar",
+  # "Open now". Not `CamelCaseName` or an upper-case SQL keyword.
+  defp wordy?(text, :capital), do: text =~ ~r/\A\p{Lu}\p{Ll}+(?: \p{L}+){0,3}[.!?…]?\z/u
+
+  defp capitalised?(text), do: text =~ ~r/\A\p{Lu}\p{L}+/u
 
   # ── templates ──────────────────────────────────────────────────────────────
 
@@ -273,7 +379,7 @@ defmodule PhoenixKitCalendar.GettextAstScanTest do
   defp plain_attr_hits(body) do
     for [_, name, value] <- Regex.scan(~r/(?<![\w.:-])([\w:-]+)="([^"{]*)"/, body),
         text_attr?(name),
-        wordy?(value),
+        wordy?(value, :phrase),
         do: value
   end
 

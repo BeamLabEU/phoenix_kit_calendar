@@ -1698,8 +1698,8 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
                 class="alert alert-warning py-2 text-sm"
               >
                 <.icon name="hero-exclamation-triangle" class="w-4 h-4" />
-                {gettext("%{name} isn't shown in your current view — the event will be created but won't appear here.",
-                  name: owner_label(@people, @own_uuid, @new_event_owner)
+                {gettext(
+                  "This calendar isn't shown in your current view — the event will be created but won't appear here."
                 )}
               </div>
             </div>

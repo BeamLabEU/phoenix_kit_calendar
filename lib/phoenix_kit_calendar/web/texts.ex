@@ -50,6 +50,23 @@ defmodule PhoenixKitCalendar.Web.Texts do
     )
   end
 
+  @doc "A date and a time of day joined (`Dec 16, 09:00`; zh writes them with a space)."
+  @spec date_time(String.t(), String.t()) :: String.t()
+  def date_time(date, time),
+    do: pgettext("date and time", "%{date}, %{time}", date: date, time: time)
+
+  @doc """
+  The month-and-year heading of a mini month (`Dec 2026`, `2026年12月`), the
+  month in its stand-alone short form.
+  """
+  @spec month_heading(Date.t()) :: String.t()
+  def month_heading(%Date{} = date) do
+    pgettext("month and year heading", "%{month} %{year}",
+      month: Map.fetch!(month_names_short(), date.month),
+      year: date.year
+    )
+  end
+
   @doc "The short month names as they read after a day number, by month number."
   @spec date_month_names() :: %{(1..12) => String.t()}
   def date_month_names do

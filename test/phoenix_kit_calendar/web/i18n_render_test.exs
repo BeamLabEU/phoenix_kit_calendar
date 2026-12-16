@@ -105,7 +105,7 @@ defmodule PhoenixKitCalendar.Web.I18nRenderTest do
 
       assert html =~ "calendar-location-picker"
       assert html =~ "calendar-participant-search"
-      assert length(Regex.scan(~r/data-t-no-matches="Ничего не найдено"/, html)) == 2
+      assert length(Regex.scan(~r/data-t-no-matches="Совпадений нет"/, html)) == 2
       refute html =~ ~s(data-t-no-matches="No matches")
     end
 
@@ -216,8 +216,26 @@ defmodule PhoenixKitCalendar.Web.I18nRenderTest do
           size: %{w: 12, h: 12}
         )
 
-      assert html =~
-               ~r/(Janv\.|Févr\.|Mars|Avr\.|Mai|Juin|Juil\.|Août|Sept\.|Oct\.|Nov\.|Déc\.)\s+\d{4}/
+      # this month's heading, exactly (a table kept apart from the catalogue)
+      fr = ~w(Janv. Févr. Mars Avr. Mai Juin Juil. Août Sept. Oct. Nov. Déc.)
+      today = Date.utc_today()
+
+      assert html =~ "#{Enum.at(fr, today.month - 1)} #{today.year}"
+    end
+
+    test "the mini month's heading puts the year first in Chinese", %{me: me} do
+      Gettext.put_locale("zh")
+
+      html =
+        render_component(MiniMonthWidget,
+          id: "m",
+          scope: widget_scope(me),
+          settings: %{},
+          size: %{w: 12, h: 12}
+        )
+
+      today = Date.utc_today()
+      assert html =~ "#{today.year}年#{today.month}月"
     end
   end
 end
