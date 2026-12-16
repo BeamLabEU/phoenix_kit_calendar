@@ -51,6 +51,10 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
   shifted to the exclusive storage form at this boundary.
   """
   use PhoenixKitWeb, :live_view
+  # Core's `:live_view` macro points `gettext/1` at core's backend; this
+  # statement re-points it at the module's own catalogue (the later `use`
+  # wins, so every call below is extracted into and looked up in ours).
+  use Gettext, backend: PhoenixKitCalendar.Gettext
 
   require Logger
   import Ecto.Query, only: [from: 2]
@@ -68,6 +72,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
   alias PhoenixKitCalendar.Paths
   alias PhoenixKitCalendar.Schemas.Event
   alias PhoenixKitCalendar.Sources
+  alias PhoenixKitCalendar.Web.Texts
   alias PhoenixLiveCalendar.Utils.DateHelpers
 
   # Deterministic per-person palette for multi-calendar views. Complete
@@ -136,6 +141,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
     socket =
       socket
       |> assign(:page_title, gettext("Calendar"))
+      |> assign(:calendar_translations, Texts.calendar_translations())
       |> assign(:own_uuid, own_uuid)
       |> assign(:site_tz, site_tz)
       |> assign(:viewer_tz, viewer_tz)
@@ -1407,9 +1413,38 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
         end
 
       true ->
-        gettext("Viewing %{count} calendars",
-          count: MapSet.size(selected)
-        )
+        count = MapSet.size(selected)
+        ngettext("Viewing %{count} calendar", "Viewing %{count} calendars", count)
+    end
+  end
+
+  # Whose clock the form times are shown in. Two whole sentences rather than
+  # one with a swapped "their/your timezone": most languages inflect the word.
+  defp tz_notice(assigns) do
+    name =
+      owner_label(
+        assigns.people,
+        assigns.own_uuid,
+        (assigns.editing_event && assigns.editing_event.owner_uuid) || assigns.new_event_owner
+      )
+
+    owner_tz = tz_label(assigns.modal_owner_tz)
+    viewer_tz = tz_label(assigns.viewer_tz)
+
+    if assigns.enter_in_owner_tz? do
+      gettext(
+        "%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in their timezone.",
+        name: name,
+        owner_tz: owner_tz,
+        viewer_tz: viewer_tz
+      )
+    else
+      gettext(
+        "%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in your timezone.",
+        name: name,
+        owner_tz: owner_tz,
+        viewer_tz: viewer_tz
+      )
     end
   end
 
@@ -1540,6 +1575,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
             id="pk-calendar"
             events={@calendar_events}
             views={[:month]}
+            translations={@calendar_translations}
             date={@today}
             today={@today}
             on_date_select={fn date -> send(self(), {:calendar_date_click, date}) end}
@@ -1718,21 +1754,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
               <div :if={@owner_tz_differs?} class="alert alert-info py-2 text-sm flex-wrap gap-2">
                 <.icon name="hero-clock" class="w-4 h-4 shrink-0" />
                 <span>
-                  {gettext("%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in %{frame}.",
-                    name:
-                      owner_label(
-                        @people,
-                        @own_uuid,
-                        (@editing_event && @editing_event.owner_uuid) || @new_event_owner
-                      ),
-                    owner_tz: tz_label(@modal_owner_tz),
-                    viewer_tz: tz_label(@viewer_tz),
-                    frame:
-                      if(@enter_in_owner_tz?,
-                        do: gettext("their timezone"),
-                        else: gettext("your timezone")
-                      )
-                  )}
+                  {tz_notice(assigns)}
                 </span>
                 <.checkbox
                   name="owner_tz_entry"
@@ -2090,8 +2112,10 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
               empty?={Map.get(@window_counts, person.uuid, 0) == 0}
             />
             <li :if={@overflow > 0} class="py-2 text-center text-xs text-base-content/50">
-              {gettext("%{count} more — refine your search",
-                count: @overflow
+              {ngettext(
+                "%{count} more — refine your search",
+                "%{count} more — refine your search",
+                @overflow
               )}
             </li>
             <li

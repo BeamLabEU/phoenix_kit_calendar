@@ -119,4 +119,15 @@ defmodule PhoenixKitCalendar.LiveCase do
   def put_test_scope(conn, scope) do
     Plug.Test.init_test_session(conn, %{"phoenix_kit_test_scope" => scope})
   end
+
+  @doc """
+  Renders the page in `locale` (`"et"`, `"ru"`, ...): sets the process-wide
+  Gettext locale in the test process (the static render runs here) and in the
+  session, where the test `:assign_scope` hook reads it back for the connected
+  LiveView process. Pair with `put_test_scope/2`.
+  """
+  def put_test_locale(conn, locale) do
+    Gettext.put_locale(locale)
+    Plug.Test.init_test_session(conn, %{"phoenix_kit_test_locale" => locale})
+  end
 end

@@ -1,0 +1,852 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2115
+#, elixir-autogen, elixir-format
+msgid "%{count} more — refine your search"
+msgid_plural "%{count} more — refine your search"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1435
+#, elixir-autogen, elixir-format
+msgid "%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in their timezone."
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1442
+#, elixir-autogen, elixir-format
+msgid "%{name} is in %{owner_tz} — you are in %{viewer_tz}. Times are shown in your timezone."
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1701
+#, elixir-autogen, elixir-format
+msgid "%{name} isn't shown in your current view — the event will be created but won't appear here."
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:118
+#, elixir-autogen, elixir-format
+msgid "+%{count} more"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:267
+#, elixir-autogen, elixir-format
+msgid "A compact month grid with a dot on the days you have events."
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2290
+#, elixir-autogen, elixir-format
+msgid "Active"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1902
+#, elixir-autogen, elixir-format
+msgid "Add"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:157
+#, elixir-autogen, elixir-format
+msgid "Add CRM contacts and companies as event participants"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1900
+#, elixir-autogen, elixir-format
+msgid "Add participants…"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:147
+#, elixir-autogen, elixir-format
+msgid "Add platform users as event participants"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:152
+#, elixir-autogen, elixir-format
+msgid "Add staff people as event participants"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1906
+#, elixir-autogen, elixir-format
+msgid "Adding…"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1714
+#: lib/phoenix_kit_calendar/web/texts.ex:120
+#: lib/phoenix_kit_calendar/web/today_agenda_widget.ex:120
+#, elixir-autogen, elixir-format
+msgid "All day"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2199
+#, elixir-autogen, elixir-format
+msgid "Blue"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1397
+#, elixir-autogen, elixir-format
+msgid "CRM companies"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1396
+#, elixir-autogen, elixir-format
+msgid "CRM contacts"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:127
+#: lib/phoenix_kit_calendar.ex:169
+#: lib/phoenix_kit_calendar.ex:221
+#: lib/phoenix_kit_calendar.ex:247
+#: lib/phoenix_kit_calendar.ex:271
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:143
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1411
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1662
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1692
+#, elixir-autogen, elixir-format
+msgid "Calendar"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1533
+#: lib/phoenix_kit_calendar/web/texts.ex:126
+#, elixir-autogen, elixir-format
+msgid "Calendars"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1628
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1923
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2291
+#, elixir-autogen, elixir-format
+msgid "Cancelled"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2017
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2081
+#, elixir-autogen, elixir-format
+msgid "Close"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1810
+#, elixir-autogen, elixir-format
+msgid "Color"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:227
+#: lib/phoenix_kit_calendar.ex:253
+#, elixir-autogen, elixir-format
+msgid "Compact"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:675
+#, elixir-autogen, elixir-format
+msgid "Could not delete this event"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:142
+#, elixir-autogen, elixir-format
+msgid "Create, edit, and delete events on other users' calendars"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2014
+#, elixir-autogen, elixir-format
+msgid "Delete"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2011
+#, elixir-autogen, elixir-format
+msgid "Delete this event?"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2010
+#, elixir-autogen, elixir-format
+msgid "Deleting..."
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1800
+#, elixir-autogen, elixir-format
+msgid "Description"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:226
+#: lib/phoenix_kit_calendar.ex:252
+#, elixir-autogen, elixir-format
+msgid "Detailed"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1607
+#, elixir-autogen, elixir-format
+msgid "Edit event"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:141
+#, elixir-autogen, elixir-format
+msgid "Edit other users' calendars"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1730
+#, elixir-autogen, elixir-format
+msgid "End date (last day)"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1746
+#, elixir-autogen, elixir-format
+msgid "Ends"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1609
+#, elixir-autogen, elixir-format
+msgid "Event"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:665
+#, elixir-autogen, elixir-format
+msgid "Event deleted"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:309
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:644
+#, elixir-autogen, elixir-format
+msgid "Event not found"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:621
+#, elixir-autogen, elixir-format
+msgid "Event saved"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:230
+#, elixir-autogen, elixir-format
+msgid "Events to show"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2092
+#, elixir-autogen, elixir-format
+msgid "Everyone"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1636
+#, elixir-autogen, elixir-format
+msgid "From %{source} — shown here, managed there."
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:125
+#, elixir-autogen, elixir-format
+msgid "Go to today"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2234
+#, elixir-autogen, elixir-format
+msgid "Gray"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2219
+#, elixir-autogen, elixir-format
+msgid "Green"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:156
+#, elixir-autogen, elixir-format
+msgid "Invite CRM contacts"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:146
+#, elixir-autogen, elixir-format
+msgid "Invite platform users"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:151
+#, elixir-autogen, elixir-format
+msgid "Invite staff"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2254
+#, elixir-autogen, elixir-format
+msgid "Lime"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1786
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1907
+#, elixir-autogen, elixir-format
+msgid "Load more"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1951
+#, elixir-autogen, elixir-format
+msgid "Loading event form"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1787
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1908
+#, elixir-autogen, elixir-format
+msgid "Loading…"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1775
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1795
+#, elixir-autogen, elixir-format
+msgid "Location"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1452
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1459
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2089
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2100
+#, elixir-autogen, elixir-format
+msgid "Me"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:266
+#, elixir-autogen, elixir-format
+msgid "Mini month"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:117
+#, elixir-autogen, elixir-format
+msgid "Month"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1407
+#, elixir-autogen, elixir-format
+msgid "My calendar"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1555
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1605
+#, elixir-autogen, elixir-format
+msgid "New event"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:122
+#, elixir-autogen, elixir-format
+msgid "Next"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:124
+#, elixir-autogen, elixir-format
+msgid "Next month"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2166
+#, elixir-autogen, elixir-format
+msgid "No calendar access — history only"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:119
+#, elixir-autogen, elixir-format
+msgid "No events"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2125
+#, elixir-autogen, elixir-format
+msgid "No people match"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/upcoming_widget.ex:86
+#, elixir-autogen, elixir-format
+msgid "No upcoming events"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/today_agenda_widget.ex:59
+#, elixir-autogen, elixir-format
+msgid "Nothing scheduled today"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:127
+#, elixir-autogen, elixir-format
+msgid "Ongoing"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1642
+#, elixir-autogen, elixir-format
+msgid "Open"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2239
+#, elixir-autogen, elixir-format
+msgid "Orange"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1858
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1928
+#, elixir-autogen, elixir-format
+msgid "Participants"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:129
+#, elixir-autogen, elixir-format
+msgid "Personal calendars — own calendar per user"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2244
+#, elixir-autogen, elixir-format
+msgid "Pink"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1832
+#, elixir-autogen, elixir-format
+msgid "Preview:"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:121
+#, elixir-autogen, elixir-format
+msgid "Previous"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:123
+#, elixir-autogen, elixir-format
+msgid "Previous month"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2204
+#, elixir-autogen, elixir-format
+msgid "Purple"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1498
+#, elixir-autogen, elixir-format
+msgid "Read only"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:137
+#, elixir-autogen, elixir-format
+msgid "Read-only access to other users' calendars"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2229
+#, elixir-autogen, elixir-format
+msgid "Red"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1875
+#, elixir-autogen, elixir-format
+msgid "Remove participant"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2026
+#, elixir-autogen, elixir-format
+msgid "Save"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2024
+#, elixir-autogen, elixir-format
+msgid "Saving..."
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2069
+#, elixir-autogen, elixir-format
+msgid "Search people…"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1785
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1901
+#, elixir-autogen, elixir-format
+msgid "Searching…"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:234
+#: lib/phoenix_kit_calendar.ex:259
+#, elixir-autogen, elixir-format
+msgid "Show location"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2159
+#, elixir-autogen, elixir-format
+msgid "Show only this calendar"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1511
+#, elixir-autogen, elixir-format
+msgid "Show or hide on your calendar"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2214
+#, elixir-autogen, elixir-format
+msgid "Sky"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1395
+#, elixir-autogen, elixir-format
+msgid "Staff"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1722
+#, elixir-autogen, elixir-format
+msgid "Start date"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1740
+#, elixir-autogen, elixir-format
+msgid "Starts"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1849
+#, elixir-autogen, elixir-format
+msgid "Status"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2209
+#, elixir-autogen, elixir-format
+msgid "Teal"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1368
+#, elixir-autogen, elixir-format
+msgid "The event was saved, but its participants could not be — please reopen it and try again"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1709
+#, elixir-autogen, elixir-format
+msgid "Title"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:116
+#, elixir-autogen, elixir-format
+msgid "Today"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:241
+#, elixir-autogen, elixir-format
+msgid "Today's agenda"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1461
+#, elixir-autogen, elixir-format
+msgid "Unknown user"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2281
+#, elixir-autogen, elixir-format
+msgid "Untitled event"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:215
+#, elixir-autogen, elixir-format
+msgid "Upcoming events"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1762
+#, elixir-autogen, elixir-format
+msgid "Use their timezone"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1394
+#, elixir-autogen, elixir-format
+msgid "Users"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:136
+#, elixir-autogen, elixir-format
+msgid "View other users' calendars"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1417
+#, elixir-autogen, elixir-format
+msgid "Viewing %{count} calendar"
+msgid_plural "Viewing %{count} calendars"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2249
+#, elixir-autogen, elixir-format
+msgid "Violet"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2224
+#, elixir-autogen, elixir-format
+msgid "Yellow"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:637
+#, elixir-autogen, elixir-format
+msgid "You are not allowed to edit this calendar"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/participants.ex:260
+#, elixir-autogen, elixir-format
+msgid "You were added to an event — it's now on your calendar"
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:216
+#, elixir-autogen, elixir-format
+msgid "Your next calendar events, soonest first."
+msgstr ""
+
+#: lib/phoenix_kit_calendar.ex:243
+#, elixir-autogen, elixir-format
+msgid "Your schedule for today — all-day events first, then by time."
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1904
+#, elixir-autogen, elixir-format
+msgid "as text (won't see this event)"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:2171
+#, elixir-autogen, elixir-format
+msgid "empty"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/schemas/event.ex:105
+#, elixir-autogen, elixir-format
+msgid "event times don't match the all-day flag"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/schemas/event.ex:119
+#, elixir-autogen, elixir-format
+msgid "is required for all-day events"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/schemas/event.ex:127
+#, elixir-autogen, elixir-format
+msgid "is required for timed events"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/schemas/event.ex:138
+#, elixir-autogen, elixir-format
+msgid "must be after the start"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/calendar_live.ex:1869
+#, elixir-autogen, elixir-format
+msgid "won't see this event"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:83
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "April"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:87
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "August"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:91
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "December"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:81
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "February"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:80
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "January"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:86
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "July"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:85
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "June"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:82
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "March"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:84
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "May"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:90
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "November"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:89
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "October"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:88
+#, elixir-autogen, elixir-format
+msgctxt "month name"
+msgid "September"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:100
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Apr"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:104
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Aug"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:108
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Dec"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:98
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Feb"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:97
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Jan"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:103
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Jul"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:102
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Jun"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:99
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Mar"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:101
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "May"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:107
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Nov"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:106
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Oct"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:105
+#, elixir-autogen, elixir-format
+msgctxt "month name, short"
+msgid "Sep"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:45
+#, elixir-autogen, elixir-format
+msgctxt "short date: month and day"
+msgid "%{month} %{day}"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:60
+#, elixir-autogen, elixir-format
+msgctxt "weekday name"
+msgid "Friday"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:56
+#, elixir-autogen, elixir-format
+msgctxt "weekday name"
+msgid "Monday"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:61
+#, elixir-autogen, elixir-format
+msgctxt "weekday name"
+msgid "Saturday"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:62
+#, elixir-autogen, elixir-format
+msgctxt "weekday name"
+msgid "Sunday"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:59
+#, elixir-autogen, elixir-format
+msgctxt "weekday name"
+msgid "Thursday"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:57
+#, elixir-autogen, elixir-format
+msgctxt "weekday name"
+msgid "Tuesday"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:58
+#, elixir-autogen, elixir-format
+msgctxt "weekday name"
+msgid "Wednesday"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:72
+#, elixir-autogen, elixir-format
+msgctxt "weekday name, short"
+msgid "Fri"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:68
+#, elixir-autogen, elixir-format
+msgctxt "weekday name, short"
+msgid "Mon"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:73
+#, elixir-autogen, elixir-format
+msgctxt "weekday name, short"
+msgid "Sat"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:74
+#, elixir-autogen, elixir-format
+msgctxt "weekday name, short"
+msgid "Sun"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:71
+#, elixir-autogen, elixir-format
+msgctxt "weekday name, short"
+msgid "Thu"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:69
+#, elixir-autogen, elixir-format
+msgctxt "weekday name, short"
+msgid "Tue"
+msgstr ""
+
+#: lib/phoenix_kit_calendar/web/texts.ex:70
+#, elixir-autogen, elixir-format
+msgctxt "weekday name, short"
+msgid "Wed"
+msgstr ""

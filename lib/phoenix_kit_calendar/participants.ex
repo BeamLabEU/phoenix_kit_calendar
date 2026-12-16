@@ -28,7 +28,7 @@ defmodule PhoenixKitCalendar.Participants do
   """
 
   import Ecto.Query
-  use Gettext, backend: PhoenixKitWeb.Gettext
+  use Gettext, backend: PhoenixKitCalendar.Gettext
 
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Users.Auth.Scope

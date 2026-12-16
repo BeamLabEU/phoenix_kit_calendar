@@ -12,6 +12,7 @@ defmodule PhoenixKitCalendar.Web.MiniMonthWidget do
   """
   use Phoenix.LiveComponent
 
+  alias PhoenixKitCalendar.Web.Texts
   alias PhoenixKitCalendar.Web.WidgetSupport
   alias PhoenixLiveCalendar.Components.MiniCalendar
 
@@ -58,6 +59,7 @@ defmodule PhoenixKitCalendar.Web.MiniMonthWidget do
           date={@today}
           today={@today}
           events_by_date={@events_by_date}
+          translations={Texts.calendar_translations()}
           class="w-full max-w-xs"
         />
       </div>
