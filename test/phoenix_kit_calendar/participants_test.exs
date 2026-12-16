@@ -53,6 +53,17 @@ defmodule PhoenixKitCalendar.ParticipantsTest do
     user
   end
 
+  defp notification_text_for(user) do
+    Repo.one(
+      from(a in "phoenix_kit_activities",
+        where:
+          a.action == "calendar_event.participant_added" and
+            a.target_uuid == type(^user.uuid, Ecto.UUID),
+        select: fragment("?->>'notification_text'", a.metadata)
+      )
+    )
+  end
+
   defp scope_for(user, perms) do
     %Scope{
       user: user,
@@ -362,6 +373,44 @@ defmodule PhoenixKitCalendar.ParticipantsTest do
   end
 
   describe "notifications" do
+    # `notification_text` is stored on the activity row and core shows it as
+    # is, so it is worded in the READER's language: their saved preference,
+    # else the site's content language, never the adder's.
+    test "the notification text is worded in the added person's locale", %{
+      alice: alice,
+      event: event
+    } do
+      {:ok, carol} =
+        Auth.register_user(%{
+          email: "part_ru_#{System.unique_integer([:positive])}@example.com",
+          password: "ValidPassword123!",
+          custom_fields: %{"preferred_locale" => "ru"}
+        })
+
+      Gettext.put_locale("de")
+
+      {:ok, _} = Participants.replace_participants(editor(alice), event, [user_entry(carol)])
+
+      assert notification_text_for(carol) ==
+               "Вас добавили в событие — оно теперь в вашем календаре"
+
+      # the adder's own locale is untouched
+      assert Gettext.get_locale() == "de"
+    end
+
+    test "a person with no saved language reads the site's content language", %{
+      alice: alice,
+      bob: bob,
+      event: event
+    } do
+      Gettext.put_locale("ru")
+
+      {:ok, _} = Participants.replace_participants(editor(alice), event, [user_entry(bob)])
+
+      assert notification_text_for(bob) ==
+               "You were added to an event — it's now on your calendar"
+    end
+
     test "newly added resolvable participants get an activity with target_uuid", %{
       alice: alice,
       bob: bob,

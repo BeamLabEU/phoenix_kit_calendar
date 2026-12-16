@@ -1783,6 +1783,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
                   search_event="location_search"
                   results_event="calendar_location_results"
                   searching_label={gettext("Searching…")}
+                  no_matches_label={gettext("No matches")}
                   more_label={gettext("Load more")}
                   loading_more_label={gettext("Loading…")}
                   data-search-on-focus
@@ -1899,6 +1900,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
               staged_event="calendar_participant_staged"
               placeholder={gettext("Add participants…")}
               searching_label={gettext("Searching…")}
+              no_matches_label={gettext("No matches")}
               add_prefix_label={gettext("Add")}
               add_suffix_label={
                 gettext("as text (won't see this event)")
@@ -2007,7 +2009,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
             :if={@can_edit_event? and not is_nil(@editing_event)}
             type="button"
             phx-click="delete_event"
-            phx-disable-with={gettext("Deleting...")}
+            phx-disable-with={gettext("Deleting…")}
             data-confirm={gettext("Delete this event?")}
             class="btn btn-error btn-outline mr-auto"
           >
@@ -2021,7 +2023,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
             type="submit"
             form="calendar-event-form"
             class="btn btn-primary"
-            phx-disable-with={gettext("Saving...")}
+            phx-disable-with={gettext("Saving…")}
           >
             {gettext("Save")}
           </button>
@@ -2112,11 +2114,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
               empty?={Map.get(@window_counts, person.uuid, 0) == 0}
             />
             <li :if={@overflow > 0} class="py-2 text-center text-xs text-base-content/50">
-              {ngettext(
-                "%{count} more — refine your search",
-                "%{count} more — refine your search",
-                @overflow
-              )}
+              {gettext("%{count} more — refine your search", count: @overflow)}
             </li>
             <li
               :if={@visible == [] and @people_query != ""}

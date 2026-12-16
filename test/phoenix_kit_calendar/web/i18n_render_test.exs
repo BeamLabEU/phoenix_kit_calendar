@@ -9,6 +9,7 @@ defmodule PhoenixKitCalendar.Web.I18nRenderTest do
 
   alias PhoenixKit.Users.Auth
   alias PhoenixKitCalendar.Events
+  alias PhoenixKitCalendar.Test.Repo
   alias PhoenixKitCalendar.Web.MiniMonthWidget
   alias PhoenixKitCalendar.Web.TodayAgendaWidget
   alias PhoenixKitCalendar.Web.UpcomingWidget
@@ -33,6 +34,18 @@ defmodule PhoenixKitCalendar.Web.I18nRenderTest do
     |> put_test_scope(scope(user, perms))
     |> put_test_locale(locale)
     |> live("/en/admin/calendar")
+  end
+
+  defp seed_location(name) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    {:ok, uuid_bin} = Ecto.UUID.dump(Ecto.UUID.generate())
+
+    {1, _} =
+      Repo.insert_all("phoenix_kit_locations", [
+        %{uuid: uuid_bin, name: name, inserted_at: now, updated_at: now}
+      ])
+
+    :ok
   end
 
   describe "the admin page" do
@@ -61,6 +74,39 @@ defmodule PhoenixKitCalendar.Web.I18nRenderTest do
       assert html =~ "Kalendrid"
       assert html =~ "Otsi inimesi…"
       refute html =~ "Search people"
+    end
+
+    test "renders in the languages core ships beyond the module's first six", %{
+      conn: conn,
+      me: me
+    } do
+      for {locale, heading, new_event} <- [
+            {"es", "Mi calendario", "Nuevo evento"},
+            {"it", "Il mio calendario", "Nuovo evento"},
+            {"pl", "Mój kalendarz", "Nowe wydarzenie"},
+            {"zh", "我的日历", "新建事件"}
+          ] do
+        {:ok, _view, html} = page(conn, me, locale)
+        assert html =~ heading, locale
+        assert html =~ new_event, locale
+        refute html =~ "New event", locale
+      end
+    end
+
+    test "both pickers carry the translated empty-result text", %{conn: conn, me: me} do
+      # the locations module on and one stored location: both pickers render
+      {:ok, _} = PhoenixKitLocations.enable_system()
+      seed_location("Переговорная 4")
+
+      {:ok, view, _html} = page(conn, me, "ru", ["calendar", "calendar.invite_platform_users"])
+
+      view |> element("button", "Новое событие") |> render_click()
+      html = render(view)
+
+      assert html =~ "calendar-location-picker"
+      assert html =~ "calendar-participant-search"
+      assert length(Regex.scan(~r/data-t-no-matches="Ничего не найдено"/, html)) == 2
+      refute html =~ ~s(data-t-no-matches="No matches")
     end
 
     test "the event form and its flashes are translated", %{conn: conn, me: me} do
@@ -171,7 +217,7 @@ defmodule PhoenixKitCalendar.Web.I18nRenderTest do
         )
 
       assert html =~
-               ~r/(janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.)\s+\d{4}/
+               ~r/(Janv\.|Févr\.|Mars|Avr\.|Mai|Juin|Juil\.|Août|Sept\.|Oct\.|Nov\.|Déc\.)\s+\d{4}/
     end
   end
 end

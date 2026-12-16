@@ -17,18 +17,17 @@ defmodule PhoenixKitCalendar.Web.Texts do
   The `translations` map for `PhoenixLiveCalendar.CalendarComponent` and
   `PhoenixLiveCalendar.Components.MiniCalendar`.
 
-  The narrow weekday letters are the first letter of the short names, so a
-  translator has one list of weekday abbreviations to keep right.
+  `month_names_short` is the STAND-ALONE short form, which the mini month
+  prints as its header (`Dec 2026`, `Дек. 2026`), first letter capitalised in
+  every language. A short month after a day number is another form in some
+  languages (`16 дек.`, `16 мая`), kept apart for `short_date/1`.
   """
   @spec calendar_translations() :: map()
   def calendar_translations do
-    short = day_names_short()
-
     %{
       day_names: day_names(),
-      day_names_short: short,
-      day_names_narrow:
-        Map.new(short, fn {n, name} -> {n, name |> String.first() |> upcase()} end),
+      day_names_short: day_names_short(),
+      day_names_narrow: day_names_narrow(),
       month_names: month_names(),
       month_names_short: month_names_short(),
       labels: labels()
@@ -39,17 +38,50 @@ defmodule PhoenixKitCalendar.Web.Texts do
   @spec weekday_name(Date.t()) :: String.t()
   def weekday_name(%Date{} = date), do: Map.fetch!(day_names(), Date.day_of_week(date))
 
-  @doc "A date as month and day (`Dec 16`; `16 дек.` where the language puts the day first)."
+  @doc """
+  A date as month and day (`Dec 16`; `16 дек.` where the language puts the day
+  first), with the month in its form after a day number.
+  """
   @spec short_date(Date.t()) :: String.t()
   def short_date(%Date{} = date) do
     pgettext("short date: month and day", "%{month} %{day}",
-      month: Map.fetch!(month_names_short(), date.month),
+      month: Map.fetch!(date_month_names(), date.month),
       day: date.day
     )
   end
 
-  defp upcase(nil), do: ""
-  defp upcase(letter), do: String.upcase(letter)
+  @doc "The short month names as they read after a day number, by month number."
+  @spec date_month_names() :: %{(1..12) => String.t()}
+  def date_month_names do
+    %{
+      1 => pgettext("month name in a date, short", "Jan"),
+      2 => pgettext("month name in a date, short", "Feb"),
+      3 => pgettext("month name in a date, short", "Mar"),
+      4 => pgettext("month name in a date, short", "Apr"),
+      5 => pgettext("month name in a date, short", "May"),
+      6 => pgettext("month name in a date, short", "Jun"),
+      7 => pgettext("month name in a date, short", "Jul"),
+      8 => pgettext("month name in a date, short", "Aug"),
+      9 => pgettext("month name in a date, short", "Sep"),
+      10 => pgettext("month name in a date, short", "Oct"),
+      11 => pgettext("month name in a date, short", "Nov"),
+      12 => pgettext("month name in a date, short", "Dec")
+    }
+  end
+
+  # One msgctxt per day: "T" and "S" each stand for two days, and a language's
+  # letters for them differ (ru: В/Ч, С/В).
+  defp day_names_narrow do
+    %{
+      1 => pgettext("weekday name, narrow: Monday", "M"),
+      2 => pgettext("weekday name, narrow: Tuesday", "T"),
+      3 => pgettext("weekday name, narrow: Wednesday", "W"),
+      4 => pgettext("weekday name, narrow: Thursday", "T"),
+      5 => pgettext("weekday name, narrow: Friday", "F"),
+      6 => pgettext("weekday name, narrow: Saturday", "S"),
+      7 => pgettext("weekday name, narrow: Sunday", "S")
+    }
+  end
 
   defp day_names do
     %{

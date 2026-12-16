@@ -26,6 +26,7 @@ defmodule PhoenixKitCalendar.Web.MiniMonthWidget do
      socket
      |> assign(:id, assigns.id)
      |> assign(:today, today)
+     |> assign(:translations, Texts.calendar_translations())
      |> assign(:events_by_date, events_by_date(scope, today, tz))}
   end
 
@@ -59,7 +60,7 @@ defmodule PhoenixKitCalendar.Web.MiniMonthWidget do
           date={@today}
           today={@today}
           events_by_date={@events_by_date}
-          translations={Texts.calendar_translations()}
+          translations={@translations}
           class="w-full max-w-xs"
         />
       </div>

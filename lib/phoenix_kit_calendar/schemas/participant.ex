@@ -22,6 +22,7 @@ defmodule PhoenixKitCalendar.Schemas.Participant do
 
   use Ecto.Schema
   use PhoenixKit.SchemaPrefix
+  use Gettext, backend: PhoenixKitCalendar.Gettext
   import Ecto.Changeset
 
   @kinds ~w(user staff_person crm_contact crm_company free_text)
@@ -55,11 +56,11 @@ defmodule PhoenixKitCalendar.Schemas.Participant do
     |> validate_shape()
     |> unique_constraint([:event_uuid, :kind, :target_uuid],
       name: :idx_calendar_participants_target,
-      message: "is already a participant"
+      message: gettext("is already a participant")
     )
     |> unique_constraint([:event_uuid, :display_name],
       name: :idx_calendar_participants_free_text,
-      message: "is already a participant"
+      message: gettext("is already a participant")
     )
     |> check_constraint(:kind, name: :calendar_participant_kind)
     |> check_constraint(:target_uuid, name: :calendar_participant_shape)
@@ -72,10 +73,10 @@ defmodule PhoenixKitCalendar.Schemas.Participant do
 
     cond do
       kind == "free_text" and not is_nil(target) ->
-        add_error(changeset, :target_uuid, "free-text participants take no target")
+        add_error(changeset, :target_uuid, gettext("free-text participants take no target"))
 
       kind != "free_text" and kind in @kinds and is_nil(target) ->
-        add_error(changeset, :target_uuid, "is required for this participant kind")
+        add_error(changeset, :target_uuid, gettext("is required for this participant kind"))
 
       true ->
         changeset

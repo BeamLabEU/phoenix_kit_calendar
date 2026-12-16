@@ -65,7 +65,7 @@ defmodule PhoenixKitCalendar do
 
   @impl PhoenixKit.Module
   @doc "Display name shown in the admin UI."
-  def module_name, do: "Calendar"
+  def module_name, do: gettext_noop("Calendar")
 
   @impl PhoenixKit.Module
   @doc """

@@ -15,6 +15,9 @@ defmodule PhoenixKitCalendar.I18nTest do
 
   @backend PhoenixKitCalendar.Gettext
 
+  # {locale, msgid} whose translation is the English word itself.
+  @same_word [{"fr", "Compact"}]
+
   describe "the admin tab" do
     test "names the module's backend" do
       assert [%Tab{id: :admin_calendar, gettext_backend: @backend, label: "Calendar"} = tab] =
@@ -28,7 +31,11 @@ defmodule PhoenixKitCalendar.I18nTest do
           {"ru", "Календарь"},
           {"uk", "Календар"},
           {"de", "Kalender"},
-          {"fr", "Calendrier"}
+          {"fr", "Calendrier"},
+          {"es", "Calendario"},
+          {"it", "Calendario"},
+          {"pl", "Kalendarz"},
+          {"zh", "日历"}
         ] do
       test "label resolves to #{label} in #{locale}" do
         Gettext.put_locale(unquote(locale))
@@ -58,7 +65,7 @@ defmodule PhoenixKitCalendar.I18nTest do
         refute Gettext.dgettext(@backend, "default", text) == text, "no translation: #{text}"
       end
 
-      assert Gettext.dgettext(@backend, "default", "Invite staff") == "Приглашать сотрудников"
+      assert Gettext.dgettext(@backend, "default", "Invite staff") == "Приглашение сотрудников"
     end
 
     test "is not translated at build time" do
@@ -81,13 +88,36 @@ defmodule PhoenixKitCalendar.I18nTest do
 
       labels = for w <- widgets, f <- w.settings_schema, do: f.label
       assert labels == ["Events to show", "Show location", "Show location"]
+    end
 
-      # every string is a msgid the catalogue translates
-      for w <- widgets, text <- [w.name, w.description, w.category] do
-        assert Gettext.dgettext(@backend, "default", text) != "" and is_binary(text)
+    test "every string of it is a msgid the catalogue translates, view names included" do
+      widgets = PhoenixKitCalendar.phoenix_kit_widgets()
+
+      texts =
+        for w <- widgets,
+            text <-
+              [w.name, w.description, w.category] ++
+                Enum.map(Map.get(w, :views, []), & &1.name) ++
+                Enum.map(w.settings_schema, & &1.label),
+            uniq: true,
+            do: text
+
+      assert "Detailed" in texts and "Compact" in texts
+
+      for locale <- ~w(et ru uk de fr es it pl zh), text <- texts do
+        Gettext.put_locale(locale)
+        translated = Gettext.dgettext(@backend, "default", text)
+        # a word that is the same in both languages ("Compact" in French)
+        unless {locale, text} in @same_word do
+          refute translated == text, "#{locale}: no translation for #{inspect(text)}"
+        end
       end
+    end
 
+    test "a known msgid reads in the locale" do
+      Gettext.put_locale("ru")
       assert Gettext.dgettext(@backend, "default", "Upcoming events") == "Предстоящие события"
+      assert Gettext.dgettext(@backend, "default", "Mini month") == "Мини-календарь"
     end
   end
 
@@ -107,7 +137,7 @@ defmodule PhoenixKitCalendar.I18nTest do
       assert Texts.calendar_translations().day_names_short[3] == "Wed"
     end
 
-    test "narrow weekday letters are the first letter of the short names" do
+    test "narrow weekday letters are their own entries per day" do
       Gettext.put_locale("en")
       narrow = Texts.calendar_translations().day_names_narrow
       assert Enum.map(1..7, &narrow[&1]) == ~w(M T W T F S S)
@@ -119,6 +149,10 @@ defmodule PhoenixKitCalendar.I18nTest do
       Gettext.put_locale("uk")
       narrow = Texts.calendar_translations().day_names_narrow
       assert Enum.map(1..7, &narrow[&1]) == ~w(П В С Ч П С Н)
+
+      Gettext.put_locale("ru")
+      narrow = Texts.calendar_translations().day_names_narrow
+      assert Enum.map(1..7, &narrow[&1]) == ~w(П В С Ч П С В)
     end
 
     test "a short date puts the day where the language does" do
@@ -130,10 +164,61 @@ defmodule PhoenixKitCalendar.I18nTest do
             {"ru", "16 дек."},
             {"uk", "16 груд."},
             {"de", "16. Dez."},
-            {"fr", "16 déc."}
+            {"fr", "16 déc."},
+            {"es", "16 dic"},
+            {"it", "16 dic"},
+            {"pl", "16 gru"},
+            {"zh", "12月16日"}
           ] do
         Gettext.put_locale(locale)
         assert Texts.short_date(date) == expected, locale
+      end
+    end
+
+    # The mini month prints `{month_names_short} {year}` (stand-alone, first
+    # letter capitalised in every language); a date prints the month after the
+    # day number, in the form the language writes there (ru: "16 мая" but the
+    # header "Май", "16 мар." but "Март").
+    @header %{
+      "ru" => ~w(Янв. Февр. Март Апр. Май Июнь Июль Авг. Сент. Окт. Нояб. Дек.),
+      "uk" => ~w(Січ. Лют. Бер. Квіт. Трав. Черв. Лип. Серп. Вер. Жовт. Лист. Груд.),
+      "pl" => ~w(Sty Lut Mar Kwi Maj Cze Lip Sie Wrz Paź Lis Gru)
+    }
+    @in_date %{
+      "ru" => ~w(янв. февр. мар. апр. мая июн. июл. авг. сент. окт. нояб. дек.),
+      "uk" => ~w(січ. лют. бер. квіт. трав. черв. лип. серп. вер. жовт. лист. груд.),
+      "pl" => ~w(sty lut mar kwi maj cze lip sie wrz paź lis gru)
+    }
+
+    for locale <- ~w(ru uk pl) do
+      test "all 12 months in #{locale}: the stand-alone header form and the form in a date" do
+        Gettext.put_locale(unquote(locale))
+        header = Texts.calendar_translations().month_names_short
+
+        assert Enum.map(1..12, &header[&1]) == Map.fetch!(@header, unquote(locale))
+
+        dates = for m <- 1..12, do: Texts.short_date(Date.new!(2026, m, 16))
+
+        expected =
+          for name <- Map.fetch!(@in_date, unquote(locale)), do: day_first(unquote(locale), name)
+
+        assert dates == expected
+      end
+    end
+
+    # ru/uk/pl write the day first, no dot after it.
+    defp day_first(_locale, name), do: "16 " <> name
+
+    test "every header starts with a capital in every language, a date month is never empty" do
+      for locale <- ~w(en et ru uk de fr es it pl zh) do
+        Gettext.put_locale(locale)
+        header = Texts.calendar_translations().month_names_short
+
+        for m <- 1..12 do
+          first = header[m] |> String.first()
+          assert first == String.upcase(first), "#{locale} header #{m}: #{header[m]}"
+          assert String.trim(Texts.short_date(Date.new!(2026, m, 5))) != ""
+        end
       end
     end
 
@@ -143,7 +228,7 @@ defmodule PhoenixKitCalendar.I18nTest do
     end
 
     test "every entry has a value for every month and weekday in every language" do
-      for locale <- ~w(en et ru uk de fr) do
+      for locale <- ~w(en et ru uk de fr es it pl zh) do
         Gettext.put_locale(locale)
         t = Texts.calendar_translations()
 

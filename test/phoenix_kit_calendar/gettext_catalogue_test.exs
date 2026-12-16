@@ -2,8 +2,8 @@ defmodule PhoenixKitCalendar.GettextCatalogueTest do
   @moduledoc """
   The shipped catalogue is complete and well-formed in every language, so a
   string cannot ship half-translated. After adding or changing one:
-  `mix gettext.extract --merge`, fill the new `msgstr` in `et`, `ru`, `uk`,
-  `de` and `fr` (`en` stays empty: the msgid is the English text), clear every
+  `mix gettext.extract --merge`, fill the new `msgstr` in every language but
+  `en` (`en` stays empty: the msgid is the English text), clear every
   `#, fuzzy` the merge produced (Gettext ignores a fuzzy entry), then
   `mix format` and extract again so the references hold.
 
@@ -14,12 +14,37 @@ defmodule PhoenixKitCalendar.GettextCatalogueTest do
   alias Expo.Message
 
   @root Path.expand("../../priv/gettext", __DIR__)
-  @translated ~w(et ru uk de fr)
-  @locales ["en" | @translated]
   @backend PhoenixKitCalendar.Gettext
 
-  # nplurals per language: the standard Slavic formula has 3 forms, the rest 2.
-  @plural_forms %{"en" => 2, "et" => 2, "ru" => 3, "uk" => 3, "de" => 2, "fr" => 2}
+  # Every shipped locale, read from the backend itself, so a language added
+  # under priv/gettext is covered the day it appears.
+  @locales Gettext.known_locales(@backend)
+  @translated @locales -- ["en"]
+
+  # nplurals per language. A locale missing here fails the plural-forms test:
+  # add its count when you add the language.
+  @plural_forms %{
+    "en" => 2,
+    "et" => 2,
+    "ru" => 3,
+    "uk" => 3,
+    "de" => 2,
+    "fr" => 2,
+    "es" => 2,
+    "it" => 2,
+    "pl" => 3,
+    "zh" => 1
+  }
+
+  test "ships every locale core ships, plus English" do
+    # A module that declares its own backend is asked ONLY that backend for its
+    # labels and flashes, so a language core has and this module lacks reads
+    # English there.
+    core = Gettext.known_locales(PhoenixKitWeb.Gettext)
+    assert core -- @locales == []
+    assert "en" in @locales
+    assert length(@locales) >= 10
+  end
 
   defp pot, do: Expo.PO.parse_file!(Path.join(@root, "default.pot"))
 
@@ -51,7 +76,7 @@ defmodule PhoenixKitCalendar.GettextCatalogueTest do
                  Enum.sort(Enum.map(pot().messages, &key/1))
       end
 
-      test "declares #{@plural_forms[locale]} plural forms" do
+      test "declares the right number of plural forms" do
         header = po(unquote(locale)).headers |> Enum.join("\n")
         [_, n] = Regex.run(~r/nplurals=(\d+)/, header)
         assert String.to_integer(n) == Map.fetch!(@plural_forms, unquote(locale))
