@@ -1,7 +1,7 @@
 defmodule PhoenixKitCalendar.MixProject do
   use Mix.Project
 
-  @version "0.5.0"
+  @version "0.6.0"
   @source_url "https://github.com/BeamLabEU/phoenix_kit_calendar"
 
   def project do
@@ -85,11 +85,12 @@ defmodule PhoenixKitCalendar.MixProject do
     [
       # PhoenixKit provides the Module behaviour, Settings, auth Scope, and
       # the V141 calendar-events migration.
-      # Floor 3.10.0: `PhoenixKitWeb.CSP` (the nonce of inline tags) and
-      # `TimeZone.for_viewer/1` / `date_start/2` / `local_date/2` are called
-      # directly, not feature-detected. The ceiling is open through core 3.x
-      # (see test/core_pin_conformance_test.exs).
-      pk_dep(:phoenix_kit, ">= 3.10.0 and < 4.0.0"),
+      # Floor 3.13.0, the core this release is built and tested against.
+      # `PhoenixKitWeb.CSP` (the nonce of inline tags), `TimeZone.for_viewer/1`
+      # / `date_start/2` / `local_date/2` and `RecipientLocale.for_rendering/1`
+      # are called directly, not feature-detected. The ceiling is open through
+      # core 3.x (see test/core_pin_conformance_test.exs).
+      pk_dep(:phoenix_kit, ">= 3.13.0 and < 4.0.0"),
 
       # The server-rendered calendar component (month view etc.).
       pk_dep(:phoenix_live_calendar, "~> 0.2"),

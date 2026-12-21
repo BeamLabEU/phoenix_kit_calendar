@@ -38,7 +38,7 @@ end
 
 Then `mix deps.get` and run `mix phoenix_kit.update` in the host app (it runs the module's own migration chain, `PhoenixKitCalendar.Migrations`, which builds or adopts the calendar tables). Enable the module on `/admin/modules`.
 
-Requires `phoenix_kit` `>= 3.10.0 and < 4.0.0`.
+Requires `phoenix_kit` `>= 3.13.0 and < 4.0.0`.
 
 ## Development
 

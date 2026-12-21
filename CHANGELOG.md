@@ -1,3 +1,24 @@
+## 0.6.0 - 2026-12-21
+
+### Changed
+
+- **Core floor raised to `>= 3.13.0 and < 4.0.0`.** This release is built and tested against core 3.13.0. Hosts on an older core stay on 0.5.0. Run `mix deps.update phoenix_kit` if your lock holds an older core, and read core's 3.11–3.13 upgrade notes (3.13.0 needs `mix phoenix_kit.update` for V240/V241 and Ueberauth 0.12). No migration of this module's tables.
+- New runtime dependency: `gettext ~> 1.0` (the module's own backend). The Hex package now ships `priv/` (the catalogues).
+
+### Added
+
+- **The calendar is translated.** The module has its own Gettext backend, `PhoenixKitCalendar.Gettext`, with catalogues for every language core ships: `en`, `et`, `ru`, `uk`, `de`, `fr`, `es`, `it`, `pl`, `zh`. What it covers:
+  - the admin page, the event modal, the people panel, the pickers, the flashes and the form's validation messages;
+  - the admin tab label and the permission matrix entries (`calendar` and its five sub-permissions). Core looks these up in the module's backend when it renders them;
+  - month and weekday names, and the labels of the month grid (passed to `phoenix_live_calendar` as its `translations` map);
+  - the dates in the three dashboard widgets. A short date follows the language's order and month form (`Dec 16`, `16 дек.`). The mini month draws its own heading (`2026年12月` in `zh`).
+- The "added to an event" notification is written in the language of the person who was added: their saved preference, else the site's content language. Before, it used the language of whoever added them.
+
+### Not yet translated
+
+- The names, descriptions and settings labels of the widgets in the dashboards' "add widget" catalogue stay English. `phoenix_kit_dashboards` translates catalogue strings through its own backend only. They are marked for translation here, so they translate once dashboards asks a provider's backend.
+- The full-size month grid's title still comes from `phoenix_live_calendar` as `{month} {year}`.
+
 ## 0.5.0 - 2026-12-05
 
 ### Changed

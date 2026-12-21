@@ -13,7 +13,7 @@ carry participants drawn from platform users, staff, and CRM contacts and
 companies, plus a linked location; all of that is read schemalessly from the
 sibling tables, so no sibling module code is required.
 
-- **Depends on:** `phoenix_kit` `>= 3.10.0 and < 4.0.0` (Hex), `phoenix_live_calendar` `~> 0.2` (hard; the server-rendered month component, `MiniCalendar`, and the hook bundle), `gettext` `~> 1.0` (the module's own backend), `phoenix_live_view` `~> 1.1`.
+- **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (Hex), `phoenix_live_calendar` `~> 0.2` (hard; the server-rendered month component, `MiniCalendar`, and the hook bundle), `gettext` `~> 1.0` (the module's own backend), `phoenix_live_view` `~> 1.1`.
 - **Consumed by:** nothing calls the `Events` API. `phoenix_kit_dashboards` discovers `phoenix_kit_widgets/0` at runtime (duck-typed, one-way; no dependency in either direction).
 - **Admin surface:** one tab, `:admin_calendar` at `/admin/calendar` (`Web.CalendarLive`, `live_view:` routing, group `:admin_modules`, priority 645, `match: :prefix`, permission `calendar`).
 - **Module key** `"calendar"`; settings prefix `calendar_` (`calendar_enabled`).
@@ -82,7 +82,7 @@ Repo-local aliases:
 - Widgets query through the authorized context path with the widget's `scope` assign — a shared dashboard never leaks anyone else's events — and render defensively (nil scope/settings/size → empty state, never a crash) via `Web.WidgetSupport`, every helper of which answers in the VIEWER's frame.
 - Soft-delete: none of its own; participant resolution and the search sources exclude rows with `status = 'trashed'` in the staff/CRM/locations tables.
 - Schema prefix: raw SQL and schemaless `from(x in "phoenix_kit_…")` sources cannot inherit `PhoenixKit.SchemaPrefix`, so they carry `Application.compile_env(:phoenix_kit, :prefix)` themselves: fragments interpolate a compile-time `@qualifier` (`"prefix."`, or `""` when unset), `to_regclass` gets the qualified name as a `$n` parameter, and every schemaless repo call takes `prefix: sql_prefix()`. Unset stays `nil`/unqualified, exactly like the schemas — never default it to `"public"`. `test/schema_prefix_conformance_test.exs` scans for all three.
-- The `:phoenix_kit` requirement keeps the compound `>= 3.10.0 and < 4.0.0` form (a three-segment `~> 3.10.x` excludes every later core minor and breaks `mix deps.get` for consumers); the floor is the first core with `PhoenixKitWeb.CSP` and `TimeZone.for_viewer/1` / `date_start/2` / `local_date/2`, which are called directly. A core feature above the floor is feature-detected (`Code.ensure_loaded?/1` first, see Landmines). `test/core_pin_conformance_test.exs` pins this and fails if a `path:` dep is committed.
+- The `:phoenix_kit` requirement keeps the compound `>= 3.13.0 and < 4.0.0` form (a three-segment `~> 3.13.x` excludes every later core minor and breaks `mix deps.get` for consumers); the floor is the core the current release is built and tested against (3.13.0; 3.10.0 was the first with `PhoenixKitWeb.CSP` and `TimeZone.for_viewer/1` / `date_start/2` / `local_date/2`, which are called directly). A core feature above the floor is feature-detected (`Code.ensure_loaded?/1` first, see Landmines). `test/core_pin_conformance_test.exs` pins this and fails if a `path:` dep is committed.
 
 ### Landmines
 
