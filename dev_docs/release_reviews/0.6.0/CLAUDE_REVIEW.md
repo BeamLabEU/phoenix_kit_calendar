@@ -139,3 +139,23 @@ git diff 0.5.0..abae0d9 -- lib mix.exs        # code under release
 mix test && mix precommit                  # both must be clean
 mix hex.build --unpack -o /tmp/pkcal-0.6.0 && ls /tmp/pkcal-0.6.0/priv/gettext   # 10 locales + default.pot
 ```
+
+## Follow-up to the Mistral review (2026-12-21)
+
+[MISTRAL_REVIEW.md](MISTRAL_REVIEW.md) found no bug. I checked each finding
+before acting on it. The fixes are in the commit that adds this section, so the
+release is no longer just `abae0d9`: it also has a new `phoenix_live_calendar`
+requirement and one Russian string.
+
+| # | Mistral's finding | Resolution |
+|---|-------------------|------------|
+| 1 | de: space before `…` | Not changed: the space is right. German sets one before an ellipsis that stands for left-out words and none only inside a cut-off word. Core's German catalogue mostly does the same (52 entries with the space, 21 without). |
+| 2 | de: stand-alone short months have periods | Not changed. These names are only shown next to a year, in the mini month's heading, where `Dez. 2026` is the usual German form. |
+| 3 | es/it: `Compact` / `Detailed` are feminine | Not changed: they name a widget view, and "vista" is feminine in both languages. |
+| 4 | pl: mixed gender | Not changed: two different nouns. The statuses describe an event ("wydarzenie", neuter), the view names a view ("widok", masculine). |
+| 5 | ru: `не бывает` is indirect | Fixed: `у текстового участника не должно быть привязки`. |
+| 6 | `phoenix_live_calendar ~> 0.2` admits untested versions | Fixed: `~> 0.5` in `mix.exs`, AGENTS.md and the CHANGELOG. `phoenix_kit_bookings` (`~> 0.5`) and `phoenix_kit_projects` (`~> 0.3`) still resolve with it. One correction: `layers` and `ongoing` exist from 0.3.0, not 0.5.x. The untested layout is the reason for the raise. |
+
+This closes finding 2 of this review. It also closes "`mix hex.build`" under
+Not done: Mistral unpacked the package and found all 10 locales. A browser
+check and native-speaker proofreading are still not done.

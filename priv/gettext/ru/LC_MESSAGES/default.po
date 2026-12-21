@@ -606,7 +606,7 @@ msgstr "время события не соответствует признак
 #: lib/phoenix_kit_calendar/schemas/participant.ex:76
 #, elixir-autogen, elixir-format
 msgid "free-text participants take no target"
-msgstr "у участника-текста не бывает привязки"
+msgstr "у текстового участника не должно быть привязки"
 
 #: lib/phoenix_kit_calendar/schemas/participant.ex:59
 #: lib/phoenix_kit_calendar/schemas/participant.ex:63

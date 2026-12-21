@@ -13,7 +13,7 @@ carry participants drawn from platform users, staff, and CRM contacts and
 companies, plus a linked location; all of that is read schemalessly from the
 sibling tables, so no sibling module code is required.
 
-- **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (Hex), `phoenix_live_calendar` `~> 0.2` (hard; the server-rendered month component, `MiniCalendar`, and the hook bundle), `gettext` `~> 1.0` (the module's own backend), `phoenix_live_view` `~> 1.1`.
+- **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (Hex), `phoenix_live_calendar` `~> 0.5` (hard; the server-rendered month component, `MiniCalendar`, and the hook bundle), `gettext` `~> 1.0` (the module's own backend), `phoenix_live_view` `~> 1.1`.
 - **Consumed by:** nothing calls the `Events` API. `phoenix_kit_dashboards` discovers `phoenix_kit_widgets/0` at runtime (duck-typed, one-way; no dependency in either direction).
 - **Admin surface:** one tab, `:admin_calendar` at `/admin/calendar` (`Web.CalendarLive`, `live_view:` routing, group `:admin_modules`, priority 645, `match: :prefix`, permission `calendar`).
 - **Module key** `"calendar"`; settings prefix `calendar_` (`calendar_enabled`).

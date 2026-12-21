@@ -93,7 +93,7 @@ defmodule PhoenixKitCalendar.MixProject do
       pk_dep(:phoenix_kit, ">= 3.13.0 and < 4.0.0"),
 
       # The server-rendered calendar component (month view etc.).
-      pk_dep(:phoenix_live_calendar, "~> 0.2"),
+      pk_dep(:phoenix_live_calendar, "~> 0.5"),
 
       # Test-only: the participant sources read `phoenix_kit_staff_people`,
       # `phoenix_kit_locations` and the CRM contact and company tables, which

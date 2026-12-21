@@ -3,6 +3,7 @@
 ### Changed
 
 - **Core floor raised to `>= 3.13.0 and < 4.0.0`.** This release is built and tested against core 3.13.0. Hosts on an older core stay on 0.5.0. Run `mix deps.update phoenix_kit` if your lock holds an older core, and read core's 3.11–3.13 upgrade notes (3.13.0 needs `mix phoenix_kit.update` for V240/V241 and Ueberauth 0.12). No migration of this module's tables.
+- **`phoenix_live_calendar` floor raised to `~> 0.5`** (it was `~> 0.2`), the line the module is tested on. 0.4.0 changed the calendar's sizing to container queries, so older versions gave a layout this module never tested. Run `mix deps.update phoenix_live_calendar` if your lock holds an older one.
 - New runtime dependency: `gettext ~> 1.0` (the module's own backend). The Hex package now ships `priv/` (the catalogues).
 
 ### Added
