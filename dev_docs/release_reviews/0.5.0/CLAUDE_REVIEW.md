@@ -6,8 +6,8 @@
   (`ed3ee93`), PR #10 and the lock bumps (`16b1567`, `85cb6f6`, `87f2842`,
   `e22b18d`), and the follow-up `0e19df6` (test-module shadowing,
   schema-prefix qualification). The other reviews of this range are
-  `main-0110162..ed3ee93/MISTRAL_REVIEW.md` and
-  `10-dependency-security-updates/CODEX_REVIEW.md`. This one re-checks their
+  `dev_docs/reviews/2026-12-01-direct-commits/MISTRAL_REVIEW.md` and
+  `dev_docs/pull_requests/2026/10-dependency-security-updates/CODEX_REVIEW.md`. This one re-checks their
   fixes and adds the core 3.10.0 floor the maintainer asked for.
 
 ## Verified

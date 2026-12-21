@@ -9,8 +9,8 @@ or file that proves it.
 ## What the release contains
 
 The diff runs from tag `0.5.0` to `abae0d9`
-(`git log --oneline 0.5.0..abae0d9`). The commit after it only files this review
-and updates the review rule in AGENTS.md.
+(`git log --oneline 0.5.0..abae0d9`). The commits after it only organize the
+review files and update the review rule in AGENTS.md.
 
 | Change | Where it came from |
 |--------|--------------------|
@@ -125,7 +125,7 @@ Not done:
 
 1. ~~Bump `@version`, add the CHANGELOG entry~~: done (`0.6.0`, `## 0.6.0 - 2026-12-21`).
 2. ~~`mix precommit` clean~~: done.
-3. Push `main` (`abae0d9` and the commit that files this review) and verify that the push landed.
+3. Push `main` (`abae0d9` and the review-file commits after it) and verify that the push landed.
 4. `mix hex.publish --yes`.
 5. `git tag 0.6.0` (bare form, matching `0.5.0`) and `git push origin 0.6.0`. Only
    after the publish succeeds.
