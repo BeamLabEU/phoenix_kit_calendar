@@ -228,7 +228,30 @@ publish has succeeded.
 
 - Commit messages start with an action verb (`Add`, `Update`, `Fix`, `Remove`, `Merge`).
 - Version bumps and CHANGELOG entries land with the release commit on upstream, not in feature PRs.
-- Review files follow core's layout (core's `dev_docs/README.md`): one pull request in `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` (pull requests only, the only folder with a year level); a release review (everything since the last release, before the next) in `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md`; any other review in `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md`. One file per reviewing agent, never edited by another agent; a second review by the same agent is a new section or a file with the date in its name (`CLAUDE_REVIEW_2026-12-21.md`). In a PR folder `FOLLOW_UP.md` records how each finding was resolved. Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
+- Reviews and other notes go into `dev_docs/`, by the rules in "dev_docs" below. Review severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
+
+## dev_docs
+
+Same layout as core (core's `AGENTS.md` "dev_docs" and `dev_docs/README.md`).
+Make a folder when its first file is written.
+
+| What you are writing | Where it goes |
+|---|---|
+| A review of one pull request | `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` |
+| A release review (everything since the last release, before the next) | `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md` |
+| Any other review (direct commits, a batch of merges, a topic, a week) | `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md` |
+| A handoff, or a bug report or spec sent by a host or a module | `dev_docs/handoffs/{YYYY-MM-DD}-{topic}.md` |
+| The design of a change | `dev_docs/plans/{YYYY-MM-DD}-{topic}.md` |
+| The diagnosis of one bug | `dev_docs/investigations/{YYYY-MM-DD}-{topic}.md` |
+| A pattern checked across the codebase | `dev_docs/audits/{YYYY-MM-DD}-{topic}-audit.md` |
+| How a part of this module works, for contributors | `dev_docs/guides/{topic}.md` (no date here, unlike core: this file links to them by name) |
+
+- **`pull_requests/` holds pull requests only**, and only it has a `{year}/` level. Every folder in it starts with a real PR number. A review of several PRs at once writes one file per PR there and its summary in `reviews/`.
+- **A release review is filed under the version it is for** (`release_reviews/0.6.0/`), never under a date or a commit range. Every agent reviewing that release uses the same folder.
+- **Each agent writes its own file** (`CLAUDE_REVIEW.md`, `CODEX_REVIEW.md`, `MISTRAL_REVIEW.md`, …) and never edits another agent's. A second review of the same thing by the same agent is a new section in its own file, or a file with the date in its name (`CODEX_REVIEW_2026-11-21.md`).
+- **A review is written to its file, not only said in the chat.** A review that fixed things names the commits. In a PR folder, `FOLLOW_UP.md` records how each finding was resolved.
+- **Moving a document:** `git mv` it, then fix the links to it (`git grep` the old path).
+- `dev_docs/` is never published: it is not in `package/0`'s `files`.
 
 ## TODOs
 
