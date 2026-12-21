@@ -228,7 +228,7 @@ publish has succeeded.
 
 - Commit messages start with an action verb (`Add`, `Update`, `Fix`, `Remove`, `Merge`).
 - Version bumps and CHANGELOG entries land with the release commit on upstream, not in feature PRs.
-- Review files live in `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md`, one file per reviewing agent, never edited by another agent; `FOLLOW_UP.md` records how each finding was resolved. Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
+- Review files follow core's layout (core's `dev_docs/README.md`): one pull request in `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` (pull requests only, the only folder with a year level); a release review (everything since the last release, before the next) in `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md`; any other review in `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md`. One file per reviewing agent, never edited by another agent; a second review by the same agent is a new section or a file with the date in its name (`CLAUDE_REVIEW_2026-12-21.md`). In a PR folder `FOLLOW_UP.md` records how each finding was resolved. Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
 
 ## TODOs
 

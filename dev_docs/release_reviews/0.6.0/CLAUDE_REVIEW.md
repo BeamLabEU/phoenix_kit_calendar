@@ -1,20 +1,23 @@
-# Release report: 0.6.0
+# Release review for 0.6.0 (Claude review)
 
-Prepared by Claude (Opus 5.5) on 2026-12-21. This report lets another agent
+**Range:** `0.5.0..abae0d9` · **Reviewed:** 2026-12-21
+
+This review lets another agent
 recheck the release before it is published. Each claim below gives the command
 or file that proves it.
 
 ## What the release contains
 
-The diff runs from tag `0.5.0` to the release commit
-(`git log --oneline 0.5.0..HEAD`).
+The diff runs from tag `0.5.0` to `abae0d9`
+(`git log --oneline 0.5.0..abae0d9`). The commit after it only files this review
+and updates the review rule in AGENTS.md.
 
 | Change | Where it came from |
 |--------|--------------------|
 | Own Gettext backend and catalogues in 10 languages | PR #11 (`29d4f25`, `7348a39`, `93a08e9`), merged as `dfdd6ea` |
 | Review fixes for PR #11 | `8b7b390`, documented in `dev_docs/pull_requests/2026/11-own-gettext-backend/` |
 | Lock refresh (core 3.10.0 → 3.13.0, LiveView 1.2.18, Ueberauth 0.12, …) | `5db47d3`, `ddbbb94` ("Lib upgrades") |
-| Core floor `>= 3.10.0` → `>= 3.13.0`, version 0.6.0, CHANGELOG entry | this release commit |
+| Core floor `>= 3.10.0` → `>= 3.13.0`, version 0.6.0, CHANGELOG entry | `abae0d9` |
 
 The version is 0.6.0, a minor bump. The core floor is narrower than before and
 there is a new runtime dependency (`gettext`), so a patch bump would be wrong. No
@@ -22,7 +25,7 @@ public function was removed or changed, and the release has no migration.
 `PhoenixKitCalendar.Migrations` is still at V1 (`git diff 0.5.0..HEAD -- lib/phoenix_kit_calendar/migrations.ex`
 is empty).
 
-## The core floor raise (this commit)
+## The core floor raise (`abae0d9`)
 
 Files changed:
 
@@ -46,17 +49,18 @@ The floor was not raised because the code needs a 3.11–3.13 API. I checked the
 the new code calls: `gettext_backend` on `Tab` and in `permission_metadata`,
 `RecipientLocale.for_rendering/1` and `in_locale/2`, and `Auth.get_user/1`. All
 of them exist in 3.10.0. The raise is a policy decision: the floor is now the
-core version the release was built and tested against. This also closes the
-"A build on core 3.10.0 itself" gap that the PR #11 review listed under Not
-checked.
+core version the release was built and tested against. The PR #11 review listed
+"A build on core 3.10.0 itself" under Not checked; with the new floor that no
+longer matters.
 
-Core 3.11–3.13 changes that touch this module: none needs a code change. I
-checked:
+Core 3.11–3.13: I found no change that needs a code change here. I read the
+3.13.0 changelog entry, searched the 3.10–3.12 entries by keyword (not read in
+full), and compared the 3.10.0 and 3.13.0 sources for:
 
-- the module behaviour callbacks;
-- `Tab` / `permission_metadata` keys;
-- the `search_picker` attributes the page passes (`no_matches_label` exists in 3.13);
-- `PhoenixKit.Cache` (byte-identical between 3.10.0 and 3.13.0).
+- the module behaviour callbacks (3.13 adds the optional `sign_in_methods/0`);
+- `Tab` (`matches_route?/2` added) and `Permissions` (identical);
+- the `search_picker` attributes the page passes (`no_matches_label` exists in both);
+- `cache/cache.ex` (identical between 3.10.0 and 3.13.0).
 
 ## Review of the changes since 0.5.0
 
@@ -121,7 +125,7 @@ Not done:
 
 1. ~~Bump `@version`, add the CHANGELOG entry~~: done (`0.6.0`, `## 0.6.0 - 2026-12-21`).
 2. ~~`mix precommit` clean~~: done.
-3. Push the `Bump version to 0.6.0` commit and verify that the push landed.
+3. Push `main` (`abae0d9` and the commit that files this review) and verify that the push landed.
 4. `mix hex.publish --yes`.
 5. `git tag 0.6.0` (bare form, matching `0.5.0`) and `git push origin 0.6.0`. Only
    after the publish succeeds.
@@ -130,8 +134,8 @@ Not done:
 ## How to recheck quickly
 
 ```bash
-git show --stat HEAD                       # the release commit's files
-git diff 0.5.0..HEAD -- lib mix.exs        # code under release
+git show --stat abae0d9                    # the release commit's files
+git diff 0.5.0..abae0d9 -- lib mix.exs        # code under release
 mix test && mix precommit                  # both must be clean
 mix hex.build --unpack -o /tmp/pkcal-0.6.0 && ls /tmp/pkcal-0.6.0/priv/gettext   # 10 locales + default.pot
 ```
