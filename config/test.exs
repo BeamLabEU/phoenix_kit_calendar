@@ -27,6 +27,6 @@ config :phoenix_kit_calendar, PhoenixKitCalendar.Test.Endpoint,
   url: [host: "localhost"],
   render_errors: [formats: [html: PhoenixKitCalendar.Test.Layouts]]
 
-config :phoenix, :json_library, Jason
+config :phoenix, :json_library, JSON
 
 config :logger, level: :warning
