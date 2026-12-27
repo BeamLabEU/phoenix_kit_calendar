@@ -85,12 +85,12 @@ defmodule PhoenixKitCalendar.MixProject do
     [
       # PhoenixKit provides the Module behaviour, Settings, auth Scope, and
       # the V141 calendar-events migration.
-      # Floor 3.13.0, the core this release is built and tested against.
+      # Floor 3.14.0, the core this release is built and tested against.
       # `PhoenixKitWeb.CSP` (the nonce of inline tags), `TimeZone.for_viewer/1`
       # / `date_start/2` / `local_date/2` and `RecipientLocale.for_rendering/1`
       # are called directly, not feature-detected. The ceiling is open through
       # core 3.x (see test/core_pin_conformance_test.exs).
-      pk_dep(:phoenix_kit, ">= 3.13.0 and < 4.0.0"),
+      pk_dep(:phoenix_kit, ">= 3.14.0 and < 4.0.0"),
 
       # The server-rendered calendar component (month view etc.).
       pk_dep(:phoenix_live_calendar, "~> 0.5"),
@@ -110,6 +110,9 @@ defmodule PhoenixKitCalendar.MixProject do
       # LiveView is needed for the admin page.
       {:phoenix_live_view, "~> 1.1"},
 
+      # Core's `jason` is optional since 3.14, so without a line here it comes only
+      # through deeper deps and clashes with credo's dev/test-only one in `mix deps.get`.
+      {:jason, "~> 1.4", optional: true},
       # Optional: add ex_doc for generating documentation
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
 
