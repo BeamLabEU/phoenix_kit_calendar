@@ -12,7 +12,7 @@ defmodule PhoenixKitCalendar.CorePinConformanceTest do
   outright, with no degraded mode. Nothing else in this repo's own test run
   would notice, which is why the check is a test rather than a convention.
 
-  The requirement is `>= 3.14.0 and < 4.0.0`: the floor is the core this
+  The requirement is `>= 3.14.1 and < 4.0.0`: the floor is the core this
   release is built and tested against (3.10.0 was the first with
   `PhoenixKitWeb.CSP` and `TimeZone.for_viewer/1` / `date_start/2` /
   `local_date/2`, which are called directly); the ceiling is open through every
@@ -20,7 +20,7 @@ defmodule PhoenixKitCalendar.CorePinConformanceTest do
   top.
   """
 
-  @must_admit ["3.14.0", "3.14.1", "3.15.0", "3.99.9"]
+  @must_admit ["3.14.1", "3.14.2", "3.15.0", "3.99.9"]
   @must_reject [
     "1.7.236",
     "2.0.0",
@@ -31,10 +31,11 @@ defmodule PhoenixKitCalendar.CorePinConformanceTest do
     "3.12.9",
     "3.13.0",
     "3.13.9",
+    "3.14.0",
     "4.0.0"
   ]
 
-  test "the :phoenix_kit requirement admits every core >= 3.14.0 minor and nothing else" do
+  test "the :phoenix_kit requirement admits every core >= 3.14.1 minor and nothing else" do
     requirement = core_requirement()
 
     assert match?({:ok, _parsed}, Version.parse_requirement(requirement)),
@@ -44,7 +45,7 @@ defmodule PhoenixKitCalendar.CorePinConformanceTest do
       assert Version.match?(version, requirement),
              "`:phoenix_kit` requirement #{inspect(requirement)} rejects core #{version}. " <>
                "A pin that excludes a core minor breaks `mix deps.get` for every host " <>
-               "running this module alongside that core. Keep the floor patch-precise and the ceiling open (`>= 3.14.0 and < 4.0.0`)."
+               "running this module alongside that core. Keep the floor patch-precise and the ceiling open (`>= 3.14.1 and < 4.0.0`)."
     end
 
     for version <- @must_reject do
