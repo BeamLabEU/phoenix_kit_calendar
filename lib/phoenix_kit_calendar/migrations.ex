@@ -48,9 +48,13 @@ defmodule PhoenixKitCalendar.Migrations do
 
   use Ecto.Migration
 
+  alias PhoenixKit.Migrations.ModuleChain
+
   @current_version 1
   @marker_prefix "pkcal_schema:"
   @version_table "phoenix_kit_calendar_events"
+  # A namespaced marker; a table without one (or with a foreign comment) reads 0.
+  @marker [marker_prefix: @marker_prefix]
 
   @spec current_version() :: pos_integer()
   def current_version, do: @current_version
@@ -60,11 +64,8 @@ defmodule PhoenixKitCalendar.Migrations do
   def version_table, do: @version_table
 
   @doc "The chain version read from INSIDE a migration (migration repo)."
-  def migrated_version(opts \\ []) do
-    prefix = validated_prefix(opts)
-    %{rows: rows} = repo().query!(marker_query(), [prefix])
-    rows |> List.first() |> marker_to_version()
-  end
+  def migrated_version(opts \\ []),
+    do: ModuleChain.migrated_version(@version_table, opts, @marker)
 
   @doc """
   The chain version currently applied in the database, read OUTSIDE a
@@ -73,29 +74,15 @@ defmodule PhoenixKitCalendar.Migrations do
   reads as `0` (core's shape — V1 is purely adoptive, there is no pre-chain
   content to defend).
 
-  `catch :exit` matters as much as `rescue`: a dead or unstarted pool exits
-  rather than raising, and `mix phoenix_kit.status` calls this across every
-  installed module.
+  Read through core's `PhoenixKit.Migrations.ModuleChain`: a catalog that
+  cannot be read raises, never answers `0`.
   """
-  def migrated_version_runtime(opts \\ []) do
-    prefix = validated_prefix(opts)
-
-    case PhoenixKit.RepoHelper.repo().query(marker_query(), [prefix]) do
-      {:ok, %{rows: rows}} -> rows |> List.first() |> marker_to_version()
-      _ -> 0
-    end
-  rescue
-    # An invalid prefix must surface as the validation error, not be
-    # swallowed into 0 ("not installed").
-    e in ArgumentError -> reraise e, __STACKTRACE__
-    _ -> 0
-  catch
-    :exit, _ -> 0
-  end
+  def migrated_version_runtime(opts \\ []),
+    do: ModuleChain.migrated_version_runtime(@version_table, opts, @marker)
 
   @doc "Applies every chain version up to `target` (`:version` in `opts`, default `current_version/0`); idempotent."
   def up(opts \\ []) do
-    prefix = validated_prefix(opts)
+    prefix = ModuleChain.prefix!(opts)
 
     target =
       if is_list(opts), do: Keyword.get(opts, :version, @current_version), else: @current_version
@@ -107,7 +94,7 @@ defmodule PhoenixKitCalendar.Migrations do
 
   @doc "Rolls back to `target` (`:version` in `opts`). Never drops a table — see the moduledoc."
   def down(opts \\ []) do
-    prefix = validated_prefix(opts)
+    prefix = ModuleChain.prefix!(opts)
     target = if is_list(opts), do: Keyword.get(opts, :version, 0), else: 0
 
     prefix
@@ -134,7 +121,7 @@ defmodule PhoenixKitCalendar.Migrations do
   def up_statements(prefix \\ "public", target \\ @current_version)
 
   def up_statements(prefix, target) when is_integer(target) and target >= 1 do
-    prefix = validated_prefix(prefix: prefix)
+    prefix = ModuleChain.prefix!(prefix: prefix)
     p = "#{prefix}."
     target = min(target, @current_version)
 
@@ -148,7 +135,7 @@ defmodule PhoenixKitCalendar.Migrations do
   @spec down_statements(String.t(), non_neg_integer()) :: [String.t()]
   def down_statements(prefix \\ "public", target \\ 0)
       when is_integer(target) and target >= 0 do
-    prefix = validated_prefix(prefix: prefix)
+    prefix = ModuleChain.prefix!(prefix: prefix)
     p = "#{prefix}."
 
     if target > 0 do
@@ -204,55 +191,55 @@ defmodule PhoenixKitCalendar.Migrations do
   # Core's V141 constraint names.
   defp constraints(prefix, p) do
     [
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_calendar_events",
         "phoenix_kit_calendar_events_pkey",
         "ALTER TABLE #{p}phoenix_kit_calendar_events ADD CONSTRAINT phoenix_kit_calendar_events_pkey PRIMARY KEY (uuid)"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_calendar_event_participants",
         "phoenix_kit_calendar_event_participants_pkey",
         "ALTER TABLE #{p}phoenix_kit_calendar_event_participants ADD CONSTRAINT phoenix_kit_calendar_event_participants_pkey PRIMARY KEY (uuid)"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_calendar_events",
         "phoenix_kit_calendar_events_owner_uuid_fkey",
         "ALTER TABLE #{p}phoenix_kit_calendar_events ADD CONSTRAINT phoenix_kit_calendar_events_owner_uuid_fkey FOREIGN KEY (owner_uuid) REFERENCES #{p}phoenix_kit_users(uuid) ON DELETE CASCADE"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_calendar_event_participants",
         "phoenix_kit_calendar_event_participants_added_by_uuid_fkey",
         "ALTER TABLE #{p}phoenix_kit_calendar_event_participants ADD CONSTRAINT phoenix_kit_calendar_event_participants_added_by_uuid_fkey FOREIGN KEY (added_by_uuid) REFERENCES #{p}phoenix_kit_users(uuid) ON DELETE SET NULL"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_calendar_event_participants",
         "phoenix_kit_calendar_event_participants_event_uuid_fkey",
         "ALTER TABLE #{p}phoenix_kit_calendar_event_participants ADD CONSTRAINT phoenix_kit_calendar_event_participants_event_uuid_fkey FOREIGN KEY (event_uuid) REFERENCES #{p}phoenix_kit_calendar_events(uuid) ON DELETE CASCADE"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_calendar_events",
         "calendar_event_status",
         "ALTER TABLE #{p}phoenix_kit_calendar_events ADD CONSTRAINT calendar_event_status CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'cancelled'::character varying])::text[])))"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_calendar_events",
         "calendar_event_time_shape",
         "ALTER TABLE #{p}phoenix_kit_calendar_events ADD CONSTRAINT calendar_event_time_shape CHECK ((((all_day = false) AND (starts_at IS NOT NULL) AND (ends_at IS NOT NULL) AND (starts_on IS NULL) AND (ends_on IS NULL) AND (ends_at > starts_at)) OR ((all_day = true) AND (starts_on IS NOT NULL) AND (ends_on IS NOT NULL) AND (starts_at IS NULL) AND (ends_at IS NULL) AND (ends_on > starts_on))))"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_calendar_event_participants",
         "calendar_participant_kind",
         "ALTER TABLE #{p}phoenix_kit_calendar_event_participants ADD CONSTRAINT calendar_participant_kind CHECK (((kind)::text = ANY ((ARRAY['user'::character varying, 'staff_person'::character varying, 'crm_contact'::character varying, 'crm_company'::character varying, 'free_text'::character varying])::text[])))"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_calendar_event_participants",
         "calendar_participant_shape",
@@ -272,61 +259,5 @@ defmodule PhoenixKitCalendar.Migrations do
       "CREATE INDEX IF NOT EXISTS idx_calendar_participants_kind_target ON #{p}phoenix_kit_calendar_event_participants USING btree (kind, target_uuid) WHERE (target_uuid IS NOT NULL)",
       "CREATE UNIQUE INDEX IF NOT EXISTS idx_calendar_participants_target ON #{p}phoenix_kit_calendar_event_participants USING btree (event_uuid, kind, target_uuid) WHERE (target_uuid IS NOT NULL)"
     ]
-  end
-
-  defp guarded_constraint(prefix, table, constraint_name, add_sql) do
-    """
-    DO $$
-    BEGIN
-      IF NOT EXISTS (
-        SELECT 1
-        FROM pg_constraint c
-        JOIN pg_class t ON t.oid = c.conrelid
-        JOIN pg_namespace n ON n.oid = t.relnamespace
-        WHERE c.conname = '#{constraint_name}'
-          AND t.relname = '#{table}'
-          AND n.nspname = '#{prefix}'
-      ) THEN
-        #{add_sql};
-      END IF;
-    END
-    $$
-    """
-  end
-
-  defp marker_query do
-    """
-    SELECT d.description
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    LEFT JOIN pg_description d
-      ON d.objoid = c.oid AND d.objsubid = 0 AND d.classoid = 'pg_class'::regclass
-    WHERE n.nspname = $1 AND c.relname = '#{@version_table}' AND c.relkind = 'r'
-    """
-  end
-
-  defp marker_to_version([@marker_prefix <> n]) do
-    case Integer.parse(n) do
-      {v, ""} when v >= 0 -> v
-      _ -> 0
-    end
-  end
-
-  defp marker_to_version(_), do: 0
-
-  defp validated_prefix(opts) do
-    prefix =
-      case opts do
-        opts when is_list(opts) -> Keyword.get(opts, :prefix) || "public"
-        %{prefix: prefix} when is_binary(prefix) -> prefix
-        _ -> "public"
-      end
-
-    # Interpolated into DDL and into the guard blocks' string literals.
-    unless prefix =~ ~r/^[a-zA-Z_][a-zA-Z0-9_]*$/ do
-      raise ArgumentError, "invalid schema prefix: #{inspect(prefix)}"
-    end
-
-    prefix
   end
 end
