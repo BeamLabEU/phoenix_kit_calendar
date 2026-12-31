@@ -393,6 +393,26 @@ defmodule PhoenixKitCalendar.Web.CalendarLiveTest do
       assert html =~ "New event"
     end
 
+    test "someone else's event opened read-only names the day it ends on",
+         %{conn: conn, me: me, other: other} do
+      today = Date.utc_today()
+      tomorrow = Date.add(today, 1)
+
+      {:ok, event} =
+        Events.create_event(fake_scope(user_uuid: other.uuid), other.uuid, %{
+          "title" => "Night shift",
+          "all_day" => "false",
+          "starts_at" => DateTime.new!(today, ~T[22:00:00], "Etc/UTC"),
+          "ends_at" => DateTime.new!(tomorrow, ~T[06:00:00], "Etc/UTC")
+        })
+
+      conn = login(conn, me, ["calendar", "calendar.view_others"])
+      {:ok, view, _html} = live(conn, @path <> "?people=#{other.uuid}")
+      send(view.pid, {:calendar_event_click, event.uuid})
+
+      assert render(view) =~ "#{today} 22:00 – #{tomorrow} 06:00"
+    end
+
     test "soloing with edit_others allows editing and creating",
          %{conn: conn, me: me, other: other} do
       conn = login(conn, me, ["calendar", "calendar.view_others", "calendar.edit_others"])

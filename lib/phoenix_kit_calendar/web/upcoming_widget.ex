@@ -15,8 +15,10 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
   use Phoenix.LiveComponent
   use Gettext, backend: PhoenixKitCalendar.Gettext
 
+  alias PhoenixKit.Utils.TimeZone
   alias PhoenixKitCalendar.Schemas.Event
   alias PhoenixKitCalendar.Web.Texts
+  alias PhoenixKitCalendar.Web.WhenText
   alias PhoenixKitCalendar.Web.WidgetSupport
   alias PhoenixKitWeb.Components.Core.EmptyState
   alias PhoenixKitWeb.CSP
@@ -34,6 +36,7 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
      socket
      |> assign(:id, assigns.id)
      |> assign(:show_location, Map.get(settings, "show_location", true) in [true, "true"])
+     |> assign(:scope, scope)
      |> assign(:viewer_tz, WidgetSupport.viewer_tz(scope))
      |> assign(:view, (assigns[:view] in ["detailed", "compact"] && assigns[:view]) || "detailed")
      |> assign(:limit, limit)
@@ -114,7 +117,7 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
                   class="pk-slot-meta truncate leading-tight text-base-content/60"
                   style={WidgetSupport.fit_text(9, "24cqh", 12)}
                 >
-                  {when_label(event, @viewer_tz)}<span :if={@show_location && event.location}>
+                  {when_label(event, @scope, @viewer_tz)}<span :if={@show_location && event.location}>
                     · {event.location}</span>
                 </p>
               </div>
@@ -131,7 +134,7 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
                 class="shrink-0 leading-none tabular-nums text-base-content/60"
                 style={WidgetSupport.fit_text(9, "32cqh", 12)}
               >
-                {when_label(event, @viewer_tz)}
+                {when_label(event, @scope, @viewer_tz)}
               </span>
             </li>
             <li :for={_pad <- 1..max(@limit - length(@events), 0)//1} class="min-h-0 flex-1"></li>
@@ -142,7 +145,7 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
     """
   end
 
-  defp when_label(%Event{all_day: true} = event, _tz) do
+  defp when_label(%Event{all_day: true} = event, _scope, _tz) do
     last_day = Date.add(event.ends_on, -1)
 
     if Date.compare(event.starts_on, last_day) == :eq do
@@ -152,9 +155,9 @@ defmodule PhoenixKitCalendar.Web.UpcomingWidget do
     end
   end
 
-  defp when_label(%Event{} = event, tz) do
-    local = PhoenixKit.Utils.Date.shift_to_offset(event.starts_at, tz)
+  defp when_label(%Event{} = event, scope, tz) do
+    day = TimeZone.local_date(event.starts_at, tz)
 
-    Texts.date_time(Texts.short_date(DateTime.to_date(local)), Calendar.strftime(local, "%H:%M"))
+    Texts.date_time(Texts.short_date(day), WhenText.time(event.starts_at, scope))
   end
 end

@@ -157,6 +157,7 @@ defmodule PhoenixKitCalendar.Web.CSPInlineTagsTest do
         show_location: true,
         today: Date.utc_today(),
         view: "detailed",
+        scope: nil,
         viewer_tz: "Etc/UTC"
       }
 

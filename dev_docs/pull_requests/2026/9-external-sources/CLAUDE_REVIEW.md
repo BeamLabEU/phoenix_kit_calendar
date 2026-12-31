@@ -85,3 +85,24 @@ it — left as is; a visible hint is a product call.)
 ## Validation
 
 `mix format`, `mix test` (142 tests including the integration suite against the local DB, 0 failures), `mix precommit` clean (compile --warnings-as-errors, format, credo --strict, dialyzer 0 errors).
+
+## Second review, 2026-12-31, on core 3.15.0
+
+### BUG - MEDIUM — an item that ends on another day lost its end date
+
+`item_when/2` wrote the end as a bare time, whatever its day: a shift from
+22:00 to 06:00 the next morning read `2026-12-16 22:00 – 06:00`, and a visit
+of three days looked like one of an hour. The read-only view of another
+person's event (`event_when/2`, older than this PR) had the same line. The
+first review rewrote the all-day half of `item_when/2` and missed this half.
+
+**Fixed:** both go through the new `Web.WhenText`, which gives the end its date
+unless it falls on the start's day in the VIEWER's timezone. Unit tests across
+both hemispheres, and a LiveView test for each of the two views.
+
+### IMPROVEMENT - MEDIUM — the modal ignored the site's date and time formats
+
+Dates and times were literal `%Y-%m-%d %H:%M`. **Fixed:** `Web.WhenText` uses
+core 3.15.0's `Utils.Date.for_viewer/3`: the viewer's zone, the site's
+`date_format` / `time_format`, and the viewer's country format. With the default
+settings the text is what it was.

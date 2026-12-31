@@ -130,3 +130,25 @@ On `pr-11-review` (PR head + `main` + the fix commit): `mix format`,
 (compile --warnings-as-errors, `gettext.extract --check-up-to-date`,
 credo --strict, dialyzer: 9 warnings, all the `Gettext.Backend` opaque-type
 entry in `.dialyzer_ignore.exs`).
+
+## Second review, 2026-12-31, on core 3.15.0
+
+### IMPROVEMENT - MEDIUM — the widgets' times ignored the site's time format
+
+The PR put the widgets' dates in the viewer's language but left the time a
+literal `%H:%M`, so a site on the 12-hour clock read `14:30`. **Fixed:** the
+Upcoming and Today widgets take the time from `Web.WhenText.time/2` (core's
+`Utils.Date.for_viewer/3`, AM/PM translated). Test added.
+
+### Checked, left as it is
+
+- **`Web.Texts` and core's new month and weekday names**
+  (`Utils.Date.month_name/2`, `weekday_name/2`). Core has no short month in its
+  in-date form (ru `16 дек.`), no narrow weekdays and no stand-alone short form
+  with a capital, which the grid and the widgets need. Taking only some names
+  from core would put two catalogues in one calendar.
+- **`notification_text` stored in one language.** Core 3.15.0 lets a
+  notification type name a `render` function that words the text per reader when
+  it is shown. This module declares no notification type; adding one also adds a
+  line to everyone's notification settings, which is a product decision. The
+  stored text is still in the reader's language as of the moment it is written.

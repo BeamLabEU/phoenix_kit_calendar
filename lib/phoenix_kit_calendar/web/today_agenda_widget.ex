@@ -15,6 +15,7 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
 
   alias PhoenixKitCalendar.Schemas.Event
   alias PhoenixKitCalendar.Web.Texts
+  alias PhoenixKitCalendar.Web.WhenText
   alias PhoenixKitCalendar.Web.WidgetSupport
   alias PhoenixKitWeb.Components.Core.EmptyState
   alias PhoenixKitWeb.CSP
@@ -30,7 +31,7 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
      socket
      |> assign(:id, assigns.id)
      |> assign(:today, today)
-     |> assign(:viewer_tz, tz)
+     |> assign(:scope, scope)
      |> assign(:view, (assigns[:view] in ["detailed", "compact"] && assigns[:view]) || "detailed")
      |> assign(:show_location, Map.get(settings, "show_location", true) in [true, "true"])
      |> assign(:events, todays_events(scope, today, tz))}
@@ -89,7 +90,7 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
                   class="pk-slot-meta truncate leading-tight text-base-content/60"
                   style={WidgetSupport.fit_text(9, "24cqh", 12)}
                 >
-                  {time_label(event, @viewer_tz)}<span :if={@show_location && event.location}>
+                  {time_label(event, @scope)}<span :if={@show_location && event.location}>
                     · {event.location}</span>
                 </p>
               </div>
@@ -106,7 +107,7 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
                 class="shrink-0 leading-none tabular-nums text-base-content/60"
                 style={WidgetSupport.fit_text(9, "32cqh", 12)}
               >
-                {time_label(event, @viewer_tz)}
+                {time_label(event, @scope)}
               </span>
             </li>
             <li :for={_pad <- 1..max(4 - length(@events), 0)//1} class="min-h-0 flex-1"></li>
@@ -117,11 +118,6 @@ defmodule PhoenixKitCalendar.Web.TodayAgendaWidget do
     """
   end
 
-  defp time_label(%Event{all_day: true}, _tz), do: gettext("All day")
-
-  defp time_label(%Event{} = event, tz) do
-    event.starts_at
-    |> PhoenixKit.Utils.Date.shift_to_offset(tz)
-    |> Calendar.strftime("%H:%M")
-  end
+  defp time_label(%Event{all_day: true}, _scope), do: gettext("All day")
+  defp time_label(%Event{} = event, scope), do: WhenText.time(event.starts_at, scope)
 end

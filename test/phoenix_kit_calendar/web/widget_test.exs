@@ -378,4 +378,16 @@ defmodule PhoenixKitCalendar.Web.WidgetTest do
       assert html =~ ~r/Today all-day.*Tomorrow all-day.*Tomorrow dawn/s
     end
   end
+
+  test "the widgets write times in the site's time format", %{alice: alice} do
+    {:ok, _} = PhoenixKit.Settings.update_setting("time_format", "h:i A")
+    # 09:00Z is 14:30 the same day in Kolkata, all year.
+    scope = scope_in(alice, "Asia/Kolkata")
+    today = WidgetSupport.local_today(scope)
+    event_on(alice, "Today's call", today)
+    event_on(alice, "Tomorrow's call", Date.add(today, 1))
+
+    assert render_component(TodayAgendaWidget, id: "t", scope: scope) =~ "02:30 PM"
+    assert render_component(UpcomingWidget, id: "u", scope: scope) =~ ", 02:30 PM"
+  end
 end

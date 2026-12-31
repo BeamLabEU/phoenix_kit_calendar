@@ -85,12 +85,13 @@ defmodule PhoenixKitCalendar.MixProject do
     [
       # PhoenixKit provides the Module behaviour, Settings, auth Scope, and
       # the V141 calendar-events migration.
-      # Floor 3.14.1, the core this release is built and tested against.
+      # Floor 3.15.0, the core this release is built and tested against and the
+      # first with `Utils.Date.for_viewer/3`, which `Web.WhenText` calls directly.
       # `PhoenixKitWeb.CSP` (the nonce of inline tags), `TimeZone.for_viewer/1`
       # / `date_start/2` / `local_date/2` and `RecipientLocale.for_rendering/1`
-      # are called directly, not feature-detected. The ceiling is open through
+      # are called directly too, not feature-detected. The ceiling is open through
       # core 3.x (see test/core_pin_conformance_test.exs).
-      pk_dep(:phoenix_kit, ">= 3.14.1 and < 4.0.0"),
+      pk_dep(:phoenix_kit, ">= 3.15.0 and < 4.0.0"),
 
       # The server-rendered calendar component (month view etc.).
       pk_dep(:phoenix_live_calendar, "~> 0.5"),

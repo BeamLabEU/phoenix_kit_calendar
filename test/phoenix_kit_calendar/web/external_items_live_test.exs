@@ -46,6 +46,12 @@ defmodule PhoenixKitCalendar.Web.ExternalItemsLiveTest do
             starts_at: DateTime.new!(Date.add(today, 1), ~T[00:00:00], "Etc/UTC")
           },
           %{
+            id: "overnight",
+            title: "Night shift",
+            starts_at: DateTime.new!(today, ~T[22:00:00], "Etc/UTC"),
+            ends_at: DateTime.new!(Date.add(today, 1), ~T[06:00:00], "Etc/UTC")
+          },
+          %{
             id: "two",
             title: "Called off",
             starts_at: DateTime.new!(today, ~T[13:00:00], "Etc/UTC"),
@@ -181,6 +187,18 @@ defmodule PhoenixKitCalendar.Web.ExternalItemsLiveTest do
     # closing it leaves the page ready for a real event again
     render_click(view, "close_modal", %{})
     refute render(view) =~ ~s(id="calendar-external-item")
+  end
+
+  test "an item that ends on another day says which", %{conn: conn, me: me} do
+    {:ok, view, _html} = conn |> login(me, ["calendar"]) |> live(@path)
+
+    send(
+      view.pid,
+      {:calendar_event_click, ExternalSources.item_id(%{source: "visits", id: "overnight"})}
+    )
+
+    today = Date.utc_today()
+    assert render(view) =~ "#{today} 22:00 – #{Date.add(today, 1)} 06:00"
   end
 
   test "an id of an item that is no longer there closes the dialog quietly", %{conn: conn, me: me} do

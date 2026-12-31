@@ -73,6 +73,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
   alias PhoenixKitCalendar.Schemas.Event
   alias PhoenixKitCalendar.Sources
   alias PhoenixKitCalendar.Web.Texts
+  alias PhoenixKitCalendar.Web.WhenText
   alias PhoenixLiveCalendar.Utils.DateHelpers
 
   # Deterministic per-person palette for multi-calendar views. Complete
@@ -798,28 +799,12 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
     }
   end
 
-  # An all-day item is dates, not an instant: no zone shift, and the
-  # exclusive end shown as its last day.
-  defp item_when(%{all_day: true, starts_on: %Date{} = first} = item, _tz) do
-    last = Date.add(Map.get(item, :ends_on) || Date.add(first, 1), -1)
+  # An all-day item is dates, not an instant: no zone shift.
+  defp item_when(%{all_day: true, starts_on: %Date{} = first} = item, scope),
+    do: WhenText.days(first, Map.get(item, :ends_on) || Date.add(first, 1), scope)
 
-    if Date.compare(last, first) == :gt,
-      do: "#{Date.to_iso8601(first)} – #{Date.to_iso8601(last)}",
-      else: Date.to_iso8601(first)
-  end
-
-  defp item_when(item, tz) do
-    starts = DateUtils.shift_to_offset(item.starts_at, tz)
-
-    case Map.get(item, :ends_at) do
-      %DateTime{} = ends_at ->
-        ends = DateUtils.shift_to_offset(ends_at, tz)
-        "#{Calendar.strftime(starts, "%Y-%m-%d %H:%M")} – #{Calendar.strftime(ends, "%H:%M")}"
-
-      _ ->
-        Calendar.strftime(starts, "%Y-%m-%d %H:%M")
-    end
-  end
+  defp item_when(item, scope),
+    do: WhenText.period(item.starts_at, Map.get(item, :ends_at), scope)
 
   defp source_label(sources, key) do
     case Enum.find(sources, &(&1.key == key)) do
@@ -1609,7 +1594,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
           <div id="calendar-external-item" class="flex flex-col gap-2 text-sm">
             <div class="flex flex-wrap items-center gap-2">
               <.icon name="hero-clock" class="w-4 h-4 opacity-60" />
-              <span>{item_when(@external_item, @viewer_tz)}</span>
+              <span>{item_when(@external_item, @phoenix_kit_current_scope)}</span>
               <span :if={Map.get(@external_item, :label)} class="badge badge-ghost badge-sm">
                 {@external_item.label}
               </span>
@@ -1915,7 +1900,7 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
           <%!-- Read-only details for view_others-without-edit --%>
           <div :if={@editing_event} class="space-y-2">
             <p class="text-lg font-semibold">{@editing_event.title}</p>
-            <p class="text-sm text-base-content/70">{event_when(@editing_event, @viewer_tz)}</p>
+            <p class="text-sm text-base-content/70">{event_when(@editing_event, @phoenix_kit_current_scope)}</p>
             <p :if={@editing_event.location} class="text-sm">
               <.icon name="hero-map-pin" class="w-4 h-4 inline-block" /> {@editing_event.location}
             </p>
@@ -2173,21 +2158,11 @@ defmodule PhoenixKitCalendar.Web.CalendarLive do
     """
   end
 
-  defp event_when(%Event{all_day: true} = event, _tz) do
-    last_day = Date.add(event.ends_on, -1)
+  defp event_when(%Event{all_day: true} = event, scope),
+    do: WhenText.days(event.starts_on, event.ends_on, scope)
 
-    if Date.compare(event.starts_on, last_day) == :eq do
-      "#{event.starts_on}"
-    else
-      "#{event.starts_on} – #{last_day}"
-    end
-  end
-
-  defp event_when(%Event{} = event, tz) do
-    starts = DateUtils.shift_to_offset(event.starts_at, tz)
-    ends = DateUtils.shift_to_offset(event.ends_at, tz)
-    "#{Calendar.strftime(starts, "%Y-%m-%d %H:%M")} – #{Calendar.strftime(ends, "%H:%M")}"
-  end
+  defp event_when(%Event{} = event, scope),
+    do: WhenText.period(event.starts_at, event.ends_at, scope)
 
   # Swatch choices for the color picker: value "" is the Default (no stored
   # color — the grid renders its bg-primary fallback). `text` pairs each
