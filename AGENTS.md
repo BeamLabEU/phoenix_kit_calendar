@@ -82,7 +82,7 @@ Repo-local aliases:
 - Widgets query through the authorized context path with the widget's `scope` assign — a shared dashboard never leaks anyone else's events — and render defensively (nil scope/settings/size → empty state, never a crash) via `Web.WidgetSupport`, every helper of which answers in the VIEWER's frame.
 - Soft-delete: none of its own; participant resolution and the search sources exclude rows with `status = 'trashed'` in the staff/CRM/locations tables.
 - Schema prefix: raw SQL and schemaless `from(x in "phoenix_kit_…")` sources cannot inherit `PhoenixKit.SchemaPrefix`, so they carry `Application.compile_env(:phoenix_kit, :prefix)` themselves: fragments interpolate a compile-time `@qualifier` (`"prefix."`, or `""` when unset), `to_regclass` gets the qualified name as a `$n` parameter, and every schemaless repo call takes `prefix: sql_prefix()`. Unset stays `nil`/unqualified, exactly like the schemas — never default it to `"public"`. `test/schema_prefix_conformance_test.exs` scans for all three.
-- The `:phoenix_kit` requirement keeps the compound `>= 3.15.0 and < 4.0.0` form (a three-segment `~> 3.15.x` excludes every later core minor and breaks `mix deps.get` for consumers); the floor is the core the current release is built and tested against (3.15.0, also the first with `Utils.Date.for_viewer/3`; 3.10.0 was the first with `PhoenixKitWeb.CSP` and `TimeZone.for_viewer/1` / `date_start/2` / `local_date/2`, which are called directly). A core feature above the floor is feature-detected (`Code.ensure_loaded?/1` first, see Landmines). `test/core_pin_conformance_test.exs` pins this and fails if a `path:` dep is committed.
+- The `:phoenix_kit` requirement keeps the compound `>= 3.15.0 and < 4.0.0` form (a three-segment `~> 3.15.x` excludes every later core minor and breaks `mix deps.get` for consumers); the floor is the core the current release is built and tested against (3.15.0, also the first with `Utils.Date.for_viewer/3` and `Migrations.ModuleChain`; 3.10.0 was the first with `PhoenixKitWeb.CSP` and `TimeZone.for_viewer/1` / `date_start/2` / `local_date/2`, which are called directly). A core feature above the floor is feature-detected (`Code.ensure_loaded?/1` first, see Landmines). `test/core_pin_conformance_test.exs` pins this and fails if a `path:` dep is committed.
 
 ### Landmines
 
@@ -157,8 +157,12 @@ Tables (core's chain), UUIDv7 PKs, `use PhoenixKit.SchemaPrefix` on both schemas
 
 Owns a versioned chain: `PhoenixKitCalendar.Migrations` via
 `migration_module/0`, marker `pkcal_schema:<N>` as a `COMMENT ON TABLE` on
-`phoenix_kit_calendar_events` (none reads as 0), currently **V1**. The SQL is
-data (`up_statements/2`, `down_statements/2`); `up/1` / `down/1` `execute/1` it,
+`phoenix_kit_calendar_events` (none reads as 0), currently **V1**. The marker,
+the prefix check and the constraint guards go through core's
+`PhoenixKit.Migrations.ModuleChain`: a catalog that cannot be read RAISES
+(`ModuleChain.UnreadableError`), never answers 0, since 0 makes
+`mix phoenix_kit.update` write a V1 migration. The SQL is data
+(`up_statements/2`, `down_statements/2`); `up/1` / `down/1` `execute/1` it,
 so they only work inside an `Ecto.Migration` run. `mix phoenix_kit.update` runs
 core's chain, then a generated wrapper calling `up(prefix:, version:)`.
 

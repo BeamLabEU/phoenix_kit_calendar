@@ -86,7 +86,8 @@ defmodule PhoenixKitCalendar.MixProject do
       # PhoenixKit provides the Module behaviour, Settings, auth Scope, and
       # the V141 calendar-events migration.
       # Floor 3.15.0, the core this release is built and tested against and the
-      # first with `Utils.Date.for_viewer/3`, which `Web.WhenText` calls directly.
+      # first with `Utils.Date.for_viewer/3` (`Web.WhenText`) and
+      # `PhoenixKit.Migrations.ModuleChain` (`Migrations`), both called directly.
       # `PhoenixKitWeb.CSP` (the nonce of inline tags), `TimeZone.for_viewer/1`
       # / `date_start/2` / `local_date/2` and `RecipientLocale.for_rendering/1`
       # are called directly too, not feature-detected. The ceiling is open through

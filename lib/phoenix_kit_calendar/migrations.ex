@@ -11,7 +11,7 @@ defmodule PhoenixKitCalendar.Migrations do
   `phoenix_kit_calendar_events` and `phoenix_kit_calendar_event_participants`. Core's V141 created them, above the V135 baseline, and no later core version reshapes them. The statements below re-state what a fresh core install builds today, with core's exact object names.
 
     * On every existing install the tables are already there: each `CREATE
-      TABLE IF NOT EXISTS`, guarded `DO $$ … pg_constraint … $$` block and
+      TABLE IF NOT EXISTS`, guarded `DO` block (`ModuleChain.guarded_constraint/4`) and
       `CREATE INDEX IF NOT EXISTS` finds its target and does nothing. The only
       new object is the `pkcal_schema:1` marker.
     * On an install whose core no longer creates the tables, the same
@@ -104,7 +104,7 @@ defmodule PhoenixKitCalendar.Migrations do
 
   @doc """
   The SQL `up/1` executes, as data — the testable single source. Every
-  statement is idempotent (`IF NOT EXISTS` / guarded `DO $$` block /
+  statement is idempotent (`IF NOT EXISTS` / guarded `DO` block /
   `COMMENT`), so it is safe to replay on an install where core already created
   the tables and on one with none of them.
 
@@ -127,7 +127,7 @@ defmodule PhoenixKitCalendar.Migrations do
 
     List.flatten([
       v1_statements(prefix, p),
-      "COMMENT ON TABLE #{p}#{@version_table} IS '#{@marker_prefix}#{target}'"
+      ModuleChain.version_comment(@version_table, target, [prefix: prefix] ++ @marker)
     ])
   end
 
@@ -136,12 +136,11 @@ defmodule PhoenixKitCalendar.Migrations do
   def down_statements(prefix \\ "public", target \\ 0)
       when is_integer(target) and target >= 0 do
     prefix = ModuleChain.prefix!(prefix: prefix)
-    p = "#{prefix}."
 
     if target > 0 do
-      ["COMMENT ON TABLE #{p}#{@version_table} IS '#{@marker_prefix}#{target}'"]
+      [ModuleChain.version_comment(@version_table, target, [prefix: prefix] ++ @marker)]
     else
-      ["COMMENT ON TABLE #{p}#{@version_table} IS NULL"]
+      ["COMMENT ON TABLE #{prefix}.#{@version_table} IS NULL"]
     end
   end
 
