@@ -1,3 +1,17 @@
+## 0.7.0 - 2027-01-01
+
+No migration.
+
+### Changed
+
+- **Requires `phoenix_kit >= 3.15.0 and < 4.0.0`** (was `>= 3.13.0`). Update core together with this release (`mix deps.update phoenix_kit`); a host on an older core stays on the previous version.
+- **Event times follow the site's date and time formats** and the viewer's time zone.
+
+### Fixed
+
+- **An event that ends on another day shows its end date** in the event window. Only the end time was shown, for external items too.
+- **`mix phoenix_kit.update` no longer takes an unreadable database for a missing installation.** The migration version is read through core's `ModuleChain`, which raises when it cannot read it. A failed read used to count as "not installed", which could produce a migration whose rollback drops the module's tables.
+
 ## 0.6.0 - 2026-12-21
 
 ### Changed
